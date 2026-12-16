@@ -1,0 +1,391 @@
+package com.example.dailyplanner.view
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.dailyplanner.modeldata.UpdateProfileRequest
+import com.example.dailyplanner.modeldata.User
+import com.example.dailyplanner.view.components.ConfirmDialog
+import com.example.dailyplanner.view.components.PasswordConfirmDialog
+import com.example.dailyplanner.view.components.TimePickerField
+import com.example.dailyplanner.viewmodel.AuthViewModel
+
+@Composable
+fun ProfileScreen(
+    viewModel: AuthViewModel,
+    onNavigateToLogin: () -> Unit
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    var showEditDialog by remember { mutableStateOf(false) }
+    var showLogoutDialog by remember { mutableStateOf(false) }
+    var showDeleteConfirmDialog by remember { mutableStateOf(false) }
+    var showDeletePasswordDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        viewModel.loadProfile()
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp)
+    ) {
+        Text(
+            text = "Profil & Preferensi",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        uiState.successMessage?.let { msg ->
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+            ) {
+                Text(
+                    text = msg,
+                    modifier = Modifier.padding(12.dp),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+
+        uiState.errorMessage?.let { err ->
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+            ) {
+                Text(
+                    text = err,
+                    modifier = Modifier.padding(12.dp),
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+
+        if (uiState.isLoading && uiState.user == null) {
+            Box(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        } else {
+            val user = uiState.user
+            if (user != null) {
+                Card(
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            modifier = Modifier.size(56.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.Person,
+                                    contentDescription = "Avatar",
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(30.dp)
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Column {
+                            Text(
+                                text = user.nickname,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = user.email,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+                Card(
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Default.Schedule,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Preferensi Jam Biologis & Produktif",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        TimeInfoRow("Jam Bangun", user.wakeTime.take(5))
+                        TimeInfoRow("Jam Tidur", user.sleepTime.take(5))
+                        TimeInfoRow(
+                            "Jam Produktif",
+                            "${user.productiveStart.take(5)} - ${user.productiveEnd.take(5)}"
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Button(
+                    onClick = {
+                        viewModel.clearMessages()
+                        showEditDialog = true
+                    },
+                    shape = RoundedCornerShape(30.dp),
+                    modifier = Modifier.fillMaxWidth().height(50.dp)
+                ) {
+                    Icon(Icons.Default.Edit, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Edit Profil")
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+
+            OutlinedButton(
+                onClick = { showLogoutDialog = true },
+                shape = RoundedCornerShape(30.dp),
+                modifier = Modifier.fillMaxWidth().height(50.dp)
+            ) {
+                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Log Out")
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Tombol Hapus Akun (SRS 3.5)
+            OutlinedButton(
+                onClick = {
+                    viewModel.clearMessages()
+                    showDeleteConfirmDialog = true
+                },
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error
+                ),
+                shape = RoundedCornerShape(30.dp),
+                modifier = Modifier.fillMaxWidth().height(50.dp)
+            ) {
+                Icon(Icons.Default.DeleteForever, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Hapus Akun")
+            }
+        }
+    }
+
+    if (showEditDialog && uiState.user != null) {
+        EditProfileDialog(
+            user = uiState.user!!,
+            isLoading = uiState.isLoading,
+            onDismiss = { showEditDialog = false },
+            onSave = { req ->
+                viewModel.updateProfile(req) {
+                    showEditDialog = false
+                }
+            }
+        )
+    }
+
+    if (showLogoutDialog) {
+        ConfirmDialog(
+            title = "Log Out",
+            message = "Yakin ingin keluar dari akun?",
+            confirmText = "Ya, Keluar",
+            onConfirm = {
+                showLogoutDialog = false
+                viewModel.logout(onLoggedOut = onNavigateToLogin)
+            },
+            onDismiss = { showLogoutDialog = false }
+        )
+    }
+
+    if (showDeleteConfirmDialog) {
+        ConfirmDialog(
+            title = "Hapus Akun",
+            message = "Yakin Hapus Akun? Seluruh jadwal, tugas, dan riwayat evaluasimu akan terhapus permanen.",
+            confirmText = "Ya",
+            dismissText = "Tidak",
+            isDestructive = true,
+            onConfirm = {
+                showDeleteConfirmDialog = false
+                showDeletePasswordDialog = true
+            },
+            onDismiss = { showDeleteConfirmDialog = false }
+        )
+    }
+
+    if (showDeletePasswordDialog) {
+        PasswordConfirmDialog(
+            title = "Verifikasi Password",
+            message = "Masukkan password akunmu untuk mengonfirmasi penghapusan permanen.",
+            confirmText = "Hapus Akun",
+            onConfirm = { password ->
+                showDeletePasswordDialog = false
+                viewModel.deleteAccount(password, onDeleted = onNavigateToLogin)
+            },
+            onDismiss = { showDeletePasswordDialog = false }
+        )
+    }
+}
+
+@Composable
+private fun TimeInfoRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(text = label, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text = "$value WIB", fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun EditProfileDialog(
+    user: User,
+    isLoading: Boolean,
+    onDismiss: () -> Unit,
+    onSave: (UpdateProfileRequest) -> Unit
+) {
+    var nickname by remember { mutableStateOf(user.nickname) }
+    var wakeTime by remember { mutableStateOf(user.wakeTime.take(5)) }
+    var sleepTime by remember { mutableStateOf(user.sleepTime.take(5)) }
+    var productiveStart by remember { mutableStateOf(user.productiveStart.take(5)) }
+    var productiveEnd by remember { mutableStateOf(user.productiveEnd.take(5)) }
+    var currentPassword by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
+    var localError by remember { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Edit Profil") },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                localError?.let {
+                    Text(
+                        text = it,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                }
+                OutlinedTextField(
+                    value = nickname,
+                    onValueChange = { nickname = it; localError = null },
+                    label = { Text("Nickname") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(30.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TimePickerField(wakeTime, { wakeTime = it }, "Bangun", Modifier.weight(1f))
+                    TimePickerField(sleepTime, { sleepTime = it }, "Tidur", Modifier.weight(1f))
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TimePickerField(productiveStart, { productiveStart = it }, "Mulai Fokus", Modifier.weight(1f))
+                    TimePickerField(productiveEnd, { productiveEnd = it }, "Selesai Fokus", Modifier.weight(1f))
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = "Ubah Password (opsional)",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                OutlinedTextField(
+                    value = currentPassword,
+                    onValueChange = { currentPassword = it; localError = null },
+                    label = { Text("Password Lama") },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    shape = RoundedCornerShape(30.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = newPassword,
+                    onValueChange = { newPassword = it; localError = null },
+                    label = { Text("Password Baru (min. 6)") },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    shape = RoundedCornerShape(30.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !isLoading,
+                onClick = {
+                    when {
+                        nickname.trim().length < 2 -> {
+                            localError = "Nickname minimal 2 karakter."
+                        }
+                        newPassword.isNotEmpty() && currentPassword.isEmpty() -> {
+                            localError = "Password lama wajib diisi untuk mengubah password."
+                        }
+                        newPassword.isNotEmpty() && newPassword.length < 6 -> {
+                            localError = "Password baru minimal 6 karakter."
+                        }
+                        else -> {
+                            onSave(
+                                UpdateProfileRequest(
+                                    nickname = nickname.trim(),
+                                    wakeTime = wakeTime,
+                                    sleepTime = sleepTime,
+                                    productiveStart = productiveStart,
+                                    productiveEnd = productiveEnd,
+                                    currentPassword = currentPassword.ifBlank { null },
+                                    newPassword = newPassword.ifBlank { null }
+                                )
+                            )
+                        }
+                    }
+                }
+            ) {
+                Text("Simpan Perubahan")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Batal")
+            }
+        }
+    )
+}

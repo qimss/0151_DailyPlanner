@@ -1,0 +1,226 @@
+package com.example.dailyplanner.uicontroller
+
+import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Today
+import androidx.compose.material3.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.dailyplanner.apiservice.RetrofitClient
+import com.example.dailyplanner.local.TokenManager
+import com.example.dailyplanner.repository.AuthRepository
+import com.example.dailyplanner.uicontroller.routes.Routes
+import com.example.dailyplanner.view.auth.LoginScreen
+import com.example.dailyplanner.view.auth.RegisterScreen
+import com.example.dailyplanner.viewmodel.AuthViewModel
+import com.example.dailyplanner.viewmodel.AuthViewModelFactory
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
+import com.example.dailyplanner.local.BiometricHelper
+import com.example.dailyplanner.view.ProfileScreen
+
+private data class BottomNavItem(
+    val route: String,
+    val label: String,
+    val icon: ImageVector
+)
+
+@Composable
+fun DailyPlannerNavGraph(
+    navController: NavHostController = rememberNavController()
+) {
+    val context = LocalContext.current.applicationContext
+    val tokenManager = remember { TokenManager(context) }
+    val authRepository = remember (tokenManager){
+        val authApi = RetrofitClient.createAuthApiService(tokenManager)
+        AuthRepository(authApi, tokenManager)
+    }
+    val authViewModel: AuthViewModel = viewModel(
+        factory = AuthViewModelFactory(authRepository)
+    )
+
+    val authState by authViewModel.uiState.collectAsStateWithLifecycle()
+    val startDestination = when {
+        authState.isLoggedIn && tokenManager.isBiometricEnabled() -> Routes.BIOMETRIC_LOCK
+        authState.isLoggedIn -> Routes.TIMELINE
+        else -> Routes.LOGIN
+    }
+    val bottomNavItems = listOf(
+        BottomNavItem(Routes.TIMELINE, "Linimasa", Icons.Default.Today),
+        BottomNavItem(Routes.ROUTINE, "Jadwal", Icons.Default.CalendarMonth),
+        BottomNavItem(Routes.TARGET, "Target", Icons.Default.BarChart),
+        BottomNavItem(Routes.PROFILE, "Profil", Icons.Default.Person)
+    )
+
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+    val showBottomBar = currentRoute in bottomNavItems.map { it.route }
+
+    Scaffold(
+        bottomBar = {
+            if (showBottomBar) {
+                NavigationBar {
+                    bottomNavItems.forEach { item ->
+                        NavigationBarItem(
+                            selected = currentRoute == item.route,
+                            onClick = {
+                                navController.navigate(item.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = { Icon(item.icon, contentDescription = item.label) },
+                            label = { Text(item.label) }
+                        )
+                    }
+                }
+            }
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = startDestination,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable(Routes.BIOMETRIC_LOCK) {
+                val activity = LocalContext.current as? FragmentActivity
+                var errorText by remember { mutableStateOf<String?>(null) }
+
+                LaunchedEffect(Unit) {
+                    if (activity != null) {
+                        BiometricHelper.showPrompt(
+                            activity = activity,
+                            onSuccess = {
+                                navController.navigate(Routes.TIMELINE) {
+                                    popUpTo(Routes.BIOMETRIC_LOCK) { inclusive = true }
+                                }
+                            },
+                            onError = { msg -> errorText = msg }
+                        )
+                    }
+                }
+
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(24.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("DailyPlanner Terkunci", style = MaterialTheme.typography.titleLarge)
+                    errorText?.let {
+                        Spacer(Modifier.height(8.dp))
+                        Text(it, color = MaterialTheme.colorScheme.error)
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Button(onClick = {
+                        if (activity != null) {
+                            BiometricHelper.showPrompt(
+                                activity = activity,
+                                onSuccess = {
+                                    navController.navigate(Routes.TIMELINE) {
+                                        popUpTo(Routes.BIOMETRIC_LOCK) { inclusive = true }
+                                    }
+                                },
+                                onError = { msg -> errorText = msg }
+                            )
+                        }
+                    }) {
+                        Text("Buka dengan Biometrik")
+                    }
+                    TextButton(onClick = {
+                        navController.navigate(Routes.LOGIN) {
+                            popUpTo(Routes.BIOMETRIC_LOCK) { inclusive = true }
+                        }
+                    }) {
+                        Text("Gunakan Password")
+                    }
+                }
+            }
+
+            composable(Routes.LOGIN) {
+                LoginScreen(
+                    viewModel = authViewModel,
+                    onNavigateToRegister = {
+                        navController.navigate(Routes.REGISTER)
+                    },
+                    onLoginSuccess = {
+                        if (BiometricHelper.isBiometricAvailable(context)) {
+                            tokenManager.setBiometricEnabled(true)
+                        }
+                        navController.navigate(Routes.TIMELINE) {
+                            popUpTo(Routes.LOGIN) { inclusive = true }
+                        }
+                    }
+                )
+            }
+
+
+
+            composable(Routes.REGISTER) {
+                RegisterScreen(
+                    viewModel = authViewModel,
+                    onNavigateToLogin = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            composable(Routes.TIMELINE) {
+                PlaceholderScreen("Linimasa Harian (Segera Hadir)")
+            }
+
+            composable(Routes.ROUTINE) {
+                PlaceholderScreen("Jadwal Tetap Mingguan (Segera Hadir)")
+            }
+
+            composable(Routes.TARGET) {
+                PlaceholderScreen("Target & Evaluasi AI (Segera Hadir)")
+            }
+
+            composable(Routes.PROFILE) {
+                ProfileScreen(
+                    viewModel = authViewModel,
+                    onNavigateToLogin = {
+                        navController.navigate(Routes.LOGIN) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlaceholderScreen(title: String) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(text = title, style = MaterialTheme.typography.titleMedium)
+    }
+}
