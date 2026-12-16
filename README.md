@@ -1,1 +1,20 @@
-<h2>Progress Mingguan</h2>
+# DailyPlanner (Mobile)
+
+## Progress Mingguan (Weekly Progress)
+
+Berikut adalah linimasa pengembangan aplikasi mobile **DailyPlanner** yang direkonstruksi secara riil berdasarkan riwayat git commit:
+
+📅 **Minggu 1 (26 November 2026 - 30 November 2026)**
+
+* **Inisialisasi & Setup Proyek** (`693e2b0`): Initial commit struktur awal proyek Android Jetpack Compose (`DailyPlanner`).
+* **Konfigurasi Dependencies & Izin Jaringan** (`1189a1d`): Penambahan dependencies navigasi (`navigation-compose`), jaringan (`retrofit`, `okhttp`), penyimpanan token terenkripsi (`security-crypto`), pemuatan gambar (`coil-compose`), ikon Material, serta konfigurasi izin akses Internet pada `AndroidManifest.xml`.
+
+📅 **Minggu 2 (3 Desember 2026)**
+
+* **Dokumentasi Awal Repositori** (`59a296c`): Pembuatan berkas `README.md` pada repositori GitHub.
+
+📅 **Minggu 3 (16 Desember 2026)**
+
+* **Konfigurasi Jaringan, Aset & Komponen UI** (`13ba714`, `ca5eda7`, `e0189e9`): Pengaturan `usesCleartextTraffic` di `AndroidManifest.xml`, migrasi ke `kotlinx.serialization`, penambahan dependensi biometrik, aset logo `ic_logo_dailyplanner`, animasi `AnimatedTimeLogo`, font `Plus Jakarta Sans`, model `ApiResponse`, dan komponen `TimePickerField`.
+* **Layer Data, Autentikasi & Keamanan Lokal** (`b79c0ea`): Implementasi `AuthApiService`, konfigurasi `RetrofitClient` (interceptor & silent refresh), `AuthModels`, `AuthRepository`, `AuthViewModel`, penyimpanan JWT terenkripsi (`TokenManager`), dan `BiometricHelper`.
+* **Antarmuka Autentikasi, Profil & Navigasi** (`c2683e2`): Pembuatan `NavHostController` dan `Routes`, Bottom Navigation Bar, layar `LoginScreen`, `RegisterScreen`, `ProfileScreen`, `BiometricLock`, serta komponen reusable `ConfirmDialog` & `PasswordConfirmDialog`.
