@@ -42,7 +42,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import com.example.dailyplanner.local.BiometricHelper
+import com.example.dailyplanner.repository.RoutineRepository
 import com.example.dailyplanner.view.ProfileScreen
+import com.example.dailyplanner.view.routine.RoutineScreen
+import com.example.dailyplanner.viewmodel.RoutineViewModel
+import com.example.dailyplanner.viewmodel.RoutineViewModelFactory
 
 private data class BottomNavItem(
     val route: String,
@@ -54,22 +58,32 @@ private data class BottomNavItem(
 fun DailyPlannerNavGraph(
     navController: NavHostController = rememberNavController()
 ) {
+
     val context = LocalContext.current.applicationContext
     val tokenManager = remember { TokenManager(context) }
     val authRepository = remember (tokenManager){
         val authApi = RetrofitClient.createAuthApiService(tokenManager)
         AuthRepository(authApi, tokenManager)
     }
+
     val authViewModel: AuthViewModel = viewModel(
         factory = AuthViewModelFactory(authRepository)
     )
-
     val authState by authViewModel.uiState.collectAsStateWithLifecycle()
     val startDestination = when {
         authState.isLoggedIn && tokenManager.isBiometricEnabled() -> Routes.BIOMETRIC_LOCK
         authState.isLoggedIn -> Routes.TIMELINE
         else -> Routes.LOGIN
     }
+
+    val routineRepository = remember(tokenManager) {
+        val routineApi = RetrofitClient.createRoutineApiService(tokenManager)
+        RoutineRepository(routineApi)
+    }
+    val routineViewModel: RoutineViewModel = viewModel(
+        factory = RoutineViewModelFactory(routineRepository)
+    )
+
     val bottomNavItems = listOf(
         BottomNavItem(Routes.TIMELINE, "Linimasa", Icons.Default.Today),
         BottomNavItem(Routes.ROUTINE, "Jadwal", Icons.Default.CalendarMonth),
@@ -197,7 +211,7 @@ fun DailyPlannerNavGraph(
             }
 
             composable(Routes.ROUTINE) {
-                PlaceholderScreen("Jadwal Tetap Mingguan (Segera Hadir)")
+                RoutineScreen(viewModel = routineViewModel)
             }
 
             composable(Routes.TARGET) {

@@ -14,16 +14,19 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
 import com.example.dailyplanner.modeldata.UpdateProfileRequest
 import com.example.dailyplanner.modeldata.User
 import com.example.dailyplanner.view.components.ConfirmDialog
 import com.example.dailyplanner.view.components.PasswordConfirmDialog
 import com.example.dailyplanner.view.components.TimePickerField
 import com.example.dailyplanner.viewmodel.AuthViewModel
+import java.net.URLEncoder
 
 @Composable
 fun ProfileScreen(
@@ -44,15 +47,19 @@ fun ProfileScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
             .padding(24.dp)
     ) {
-        Text(
-            text = "Profil & Preferensi",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(modifier = Modifier.height(16.dp))
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+        ) {
+            Text(
+                text = "Profil & Preferensi",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(16.dp))
 
         uiState.successMessage?.let { msg ->
             Card(
@@ -105,14 +112,13 @@ fun ProfileScreen(
                             color = MaterialTheme.colorScheme.primaryContainer,
                             modifier = Modifier.size(56.dp)
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.Person,
-                                    contentDescription = "Avatar",
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(30.dp)
-                                )
-                            }
+                            val seed = URLEncoder.encode(user.nickname, "UTF-8")
+                            AsyncImage(
+                                model = "https://api.dicebear.com/9.x/thumbs/png?seed=$seed",
+                                contentDescription = "Avatar ${user.nickname}",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
                         }
                         Spacer(modifier = Modifier.width(16.dp))
                         Column {
@@ -152,59 +158,67 @@ fun ProfileScreen(
                         Spacer(modifier = Modifier.height(12.dp))
                         TimeInfoRow("Jam Bangun", user.wakeTime.take(5))
                         TimeInfoRow("Jam Tidur", user.sleepTime.take(5))
-                        TimeInfoRow(
-                            "Jam Produktif",
-                            "${user.productiveStart.take(5)} - ${user.productiveEnd.take(5)}"
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "Jam Produktif",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
                         )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        TimeInfoRow("Mulai", user.productiveStart.take(5))
+                        TimeInfoRow("Selesai", user.productiveEnd.take(5))
                     }
                 }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Button(
-                    onClick = {
-                        viewModel.clearMessages()
-                        showEditDialog = true
-                    },
-                    shape = RoundedCornerShape(30.dp),
-                    modifier = Modifier.fillMaxWidth().height(50.dp)
-                ) {
-                    Icon(Icons.Default.Edit, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Edit Profil")
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
             }
+        }
+        }
 
-            OutlinedButton(
-                onClick = { showLogoutDialog = true },
+        Spacer(modifier = Modifier.height(16.dp))
+
+        if (uiState.user != null) {
+            Button(
+                onClick = {
+                    viewModel.clearMessages()
+                    showEditDialog = true
+                },
                 shape = RoundedCornerShape(30.dp),
                 modifier = Modifier.fillMaxWidth().height(50.dp)
             ) {
-                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
+                Icon(Icons.Default.Edit, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Log Out")
+                Text("Edit Profil")
             }
 
             Spacer(modifier = Modifier.height(12.dp))
+        }
 
-            // Tombol Hapus Akun (SRS 3.5)
-            OutlinedButton(
-                onClick = {
-                    viewModel.clearMessages()
-                    showDeleteConfirmDialog = true
-                },
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error
-                ),
-                shape = RoundedCornerShape(30.dp),
-                modifier = Modifier.fillMaxWidth().height(50.dp)
-            ) {
-                Icon(Icons.Default.DeleteForever, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Hapus Akun")
-            }
+        OutlinedButton(
+            onClick = { showLogoutDialog = true },
+            shape = RoundedCornerShape(30.dp),
+            modifier = Modifier.fillMaxWidth().height(50.dp)
+        ) {
+            Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Log Out")
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Tombol Hapus Akun (SRS 3.5)
+        OutlinedButton(
+            onClick = {
+                viewModel.clearMessages()
+                showDeleteConfirmDialog = true
+            },
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = MaterialTheme.colorScheme.error
+            ),
+            shape = RoundedCornerShape(30.dp),
+            modifier = Modifier.fillMaxWidth().height(50.dp)
+        ) {
+            Icon(Icons.Default.DeleteForever, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Hapus Akun")
         }
     }
 
