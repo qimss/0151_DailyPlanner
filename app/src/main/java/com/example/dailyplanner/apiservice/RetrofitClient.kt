@@ -26,6 +26,15 @@ object RetrofitClient {
     }
 
     fun createAuthApiService(tokenManager: TokenManager): AuthApiService {
+        return createAuthenticatedRetrofit(tokenManager).create(AuthApiService::class.java)
+    }
+
+    fun createRoutineApiService(tokenManager: TokenManager): RoutineApiService {
+        return createAuthenticatedRetrofit(tokenManager).create(RoutineApiService::class.java)
+    }
+
+
+    private fun createAuthenticatedRetrofit(tokenManager: TokenManager): Retrofit {
         val loggingInterceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
@@ -94,7 +103,6 @@ object RetrofitClient {
             .client(okHttpClient)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
-            .create(AuthApiService::class.java)
     }
 
     private fun responseCount(response: Response): Int {
