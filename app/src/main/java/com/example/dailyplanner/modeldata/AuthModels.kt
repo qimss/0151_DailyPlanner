@@ -84,3 +84,12 @@ data class DeleteAccountRequest(
     val password: String,
     val refreshToken: String
 )
+
+data class AuthUiState(
+    val isLoading: Boolean = false,
+    val isLoggedIn: Boolean = false,
+    val user: User? = null,
+    val errorMessage: String? = null,
+    val successMessage: String? = null,
+    val isEmailAvailable: Boolean? = null
+)

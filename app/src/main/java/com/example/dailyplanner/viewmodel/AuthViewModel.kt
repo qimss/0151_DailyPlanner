@@ -11,15 +11,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class AuthUiState(
-    val isLoading: Boolean = false,
-    val isLoggedIn: Boolean = false,
-    val user: User? = null,
-    val errorMessage: String? = null,
-    val successMessage: String? = null,
-    val isEmailAvailable: Boolean? = null
-)
-
 class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
