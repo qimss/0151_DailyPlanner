@@ -18,3 +18,10 @@ Berikut adalah linimasa pengembangan aplikasi mobile **DailyPlanner** yang direk
 * **Konfigurasi Jaringan, Aset & Komponen UI** (`13ba714`, `ca5eda7`, `e0189e9`): Pengaturan `usesCleartextTraffic` di `AndroidManifest.xml`, migrasi ke `kotlinx.serialization`, penambahan dependensi biometrik, aset logo `ic_logo_dailyplanner`, animasi `AnimatedTimeLogo`, font `Plus Jakarta Sans`, model `ApiResponse`, dan komponen `TimePickerField`.
 * **Layer Data, Autentikasi & Keamanan Lokal** (`b79c0ea`): Implementasi `AuthApiService`, konfigurasi `RetrofitClient` (interceptor & silent refresh), `AuthModels`, `AuthRepository`, `AuthViewModel`, penyimpanan JWT terenkripsi (`TokenManager`), dan `BiometricHelper`.
 * **Antarmuka Autentikasi, Profil & Navigasi** (`c2683e2`): Pembuatan `NavHostController` dan `Routes`, Bottom Navigation Bar, layar `LoginScreen`, `RegisterScreen`, `ProfileScreen`, `BiometricLock`, serta komponen reusable `ConfirmDialog` & `PasswordConfirmDialog`.
+
+📅 **Minggu 4 (21 Desember 2026 - 23 Desember 2026)**
+
+* **Struktur Awal Fitur Rutinitas & Pembersihan Aset** (`42ba882`, `ad2eaee`): Penambahan kerangka awal berkas fitur rutinitas mingguan serta penghapusan berkas font duplikat kapital `PlusJakartaSans-*.ttf` dari `res/font/`.
+* **Refactor State & Dependensi UI** (`994cb3f`, `029e9ca`): Pemindahan `AuthUiState` dari `AuthViewModel` ke `AuthModels` serta penambahan dependensi `androidx` Material 3.
+* **Layer Data & ViewModel Rutinitas** (`9b4a649`, `265a3a6`, `b624729`, `671fe05`): Implementasi model data (`Routine`, `CreateRoutineRequest`, `UpdateRoutineRequest`, `RoutineUiState`, `RoutineConstants`), `RoutineApiService` CRUD, refaktor helper `RetrofitClient`, `RoutineRepository`, serta `RoutineViewModel` & `RoutineViewModelFactory`.
+* **Antarmuka Rutinitas, Navigasi & Penyempurnaan Profil** (`7d6b275`, `4f5812e`): Pembuatan `RoutineScreen` (`RoutineCard` & `RoutineFormDialog`), integrasi rute `Routes.ROUTINE` di `NavHostController`, serta pembaruan `ProfileScreen` (avatar DiceBear, layout tombol di bawah dengan scroll konten, dan pemisahan baris mulai/selesai Jam Produktif).
