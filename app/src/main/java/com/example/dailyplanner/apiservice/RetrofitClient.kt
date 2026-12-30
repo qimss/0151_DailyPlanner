@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
 
-    private const val BASE_URL = "http://192.168.100.10:3000/"
+    private const val BASE_URL = "https://dailyplanner-server.vercel.app/"
 
     val json = Json {
         ignoreUnknownKeys = true
@@ -31,6 +31,10 @@ object RetrofitClient {
 
     fun createRoutineApiService(tokenManager: TokenManager): RoutineApiService {
         return createAuthenticatedRetrofit(tokenManager).create(RoutineApiService::class.java)
+    }
+
+    fun createTaskApiService(tokenManager: TokenManager): TaskApiService {
+        return createAuthenticatedRetrofit(tokenManager).create(TaskApiService::class.java)
     }
 
 
