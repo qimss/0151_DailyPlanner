@@ -23,6 +23,11 @@ import com.example.dailyplanner.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.dailyplanner.view.components.AnimatedTimeLogo
 import com.example.dailyplanner.viewmodel.AuthViewModel
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
 
 @Composable
 fun LoginScreen(
@@ -40,6 +45,8 @@ fun LoginScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -92,7 +99,9 @@ fun LoginScreen(
             label = { Text("Nickname atau Email") },
             singleLine = true,
             shape = RoundedCornerShape(30.dp),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().semantics{
+                contentType = ContentType.Username + ContentType.EmailAddress
+            }
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -112,11 +121,13 @@ fun LoginScreen(
                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
                     Icon(
                         imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                        contentDescription = "Toggle password"
+                        contentDescription = if (passwordVisible) "Sembunyikan password" else "Tampilkan password"
                     )
                 }
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().semantics{
+                contentType = ContentType.Password
+            }
         )
 
         Spacer(modifier = Modifier.height(24.dp))

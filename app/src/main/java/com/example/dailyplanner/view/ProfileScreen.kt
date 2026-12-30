@@ -1,15 +1,26 @@
 package com.example.dailyplanner.view
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -36,27 +47,26 @@ fun ProfileScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     var showEditDialog by remember { mutableStateOf(false) }
+    var showChangePasswordDialog by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showDeleteConfirmDialog by remember { mutableStateOf(false) }
     var showDeletePasswordDialog by remember { mutableStateOf(false) }
+    var fabExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.loadProfile()
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp)
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
-                .weight(1f)
+                .fillMaxSize()
                 .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 88.dp)
         ) {
             Text(
                 text = "Profil & Preferensi",
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(16.dp))
@@ -173,52 +183,87 @@ fun ProfileScreen(
         }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        AnimatedVisibility(
+            visible = fabExpanded,
+            enter = fadeIn(),
+            exit = fadeOut()
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) { fabExpanded = false }
+            )
+        }
 
-        if (uiState.user != null) {
-            Button(
-                onClick = {
-                    viewModel.clearMessages()
-                    showEditDialog = true
-                },
-                shape = RoundedCornerShape(30.dp),
-                modifier = Modifier.fillMaxWidth().height(50.dp)
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            AnimatedVisibility(
+                visible = fabExpanded,
+                enter = fadeIn() + slideInVertically { it / 2 },
+                exit = fadeOut() + slideOutVertically { it / 2 }
             ) {
-                Icon(Icons.Default.Edit, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Edit Profil")
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (uiState.user != null) {
+                        ProfileFabAction(
+                            label = "Edit Profil",
+                            icon = Icons.Default.Edit,
+                            onClick = {
+                                fabExpanded = false
+                                viewModel.clearMessages()
+                                showEditDialog = true
+                            }
+                        )
+                        ProfileFabAction(
+                            label = "Ubah Password",
+                            icon = Icons.Default.Lock,
+                            onClick = {
+                                fabExpanded = false
+                                viewModel.clearMessages()
+                                showChangePasswordDialog = true
+                            }
+                        )
+                    }
+                    ProfileFabAction(
+                        label = "Log Out",
+                        icon = Icons.AutoMirrored.Filled.Logout,
+                        onClick = {
+                            fabExpanded = false
+                            showLogoutDialog = true
+                        }
+                    )
+                    ProfileFabAction(
+                        label = "Hapus Akun",
+                        icon = Icons.Default.DeleteForever,
+                        isDestructive = true,
+                        onClick = {
+                            fabExpanded = false
+                            viewModel.clearMessages()
+                            showDeleteConfirmDialog = true
+                        }
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-        }
-
-        OutlinedButton(
-            onClick = { showLogoutDialog = true },
-            shape = RoundedCornerShape(30.dp),
-            modifier = Modifier.fillMaxWidth().height(50.dp)
-        ) {
-            Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("Log Out")
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Tombol Hapus Akun (SRS 3.5)
-        OutlinedButton(
-            onClick = {
-                viewModel.clearMessages()
-                showDeleteConfirmDialog = true
-            },
-            colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = MaterialTheme.colorScheme.error
-            ),
-            shape = RoundedCornerShape(30.dp),
-            modifier = Modifier.fillMaxWidth().height(50.dp)
-        ) {
-            Icon(Icons.Default.DeleteForever, contentDescription = null)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("Hapus Akun")
+            FloatingActionButton(
+                onClick = { fabExpanded = !fabExpanded }
+            ) {
+                Icon(
+                    imageVector = if (fabExpanded) Icons.Default.Close else Icons.Default.Settings,
+                    contentDescription = if (fabExpanded) "Tutup menu profil" else "Menu profil"
+                )
+            }
         }
     }
 
@@ -226,10 +271,35 @@ fun ProfileScreen(
         EditProfileDialog(
             user = uiState.user!!,
             isLoading = uiState.isLoading,
-            onDismiss = { showEditDialog = false },
+            serverError = uiState.errorMessage,
+            onDismiss = {
+                showEditDialog = false
+                viewModel.clearMessages()
+            },
             onSave = { req ->
                 viewModel.updateProfile(req) {
                     showEditDialog = false
+                }
+            }
+        )
+    }
+
+    if (showChangePasswordDialog && uiState.user != null) {
+        ChangePasswordDialog(
+            isLoading = uiState.isLoading,
+            serverError = uiState.errorMessage,
+            onDismiss = {
+                showChangePasswordDialog = false
+                viewModel.clearMessages()
+            },
+            onSave = { currentPassword, newPassword ->
+                viewModel.updateProfile(
+                    UpdateProfileRequest(
+                        currentPassword = currentPassword,
+                        newPassword = newPassword
+                    )
+                ) {
+                    showChangePasswordDialog = false
                 }
             }
         )
@@ -278,6 +348,56 @@ fun ProfileScreen(
 }
 
 @Composable
+private fun ProfileFabAction(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    isDestructive: Boolean = false,
+    onClick: () -> Unit
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Surface(
+            onClick = onClick,
+            shape = RoundedCornerShape(16.dp),
+            color = if (isDestructive) {
+                MaterialTheme.colorScheme.errorContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            },
+            shadowElevation = 4.dp
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (isDestructive) {
+                    MaterialTheme.colorScheme.onErrorContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+            )
+        }
+        SmallFloatingActionButton(
+            onClick = onClick,
+            containerColor = if (isDestructive) {
+                MaterialTheme.colorScheme.errorContainer
+            } else {
+                MaterialTheme.colorScheme.secondaryContainer
+            },
+            contentColor = if (isDestructive) {
+                MaterialTheme.colorScheme.onErrorContainer
+            } else {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            }
+        ) {
+            Icon(imageVector = icon, contentDescription = label)
+        }
+    }
+}
+
+@Composable
 private fun TimeInfoRow(label: String, value: String) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
@@ -292,6 +412,7 @@ private fun TimeInfoRow(label: String, value: String) {
 private fun EditProfileDialog(
     user: User,
     isLoading: Boolean,
+    serverError: String?,
     onDismiss: () -> Unit,
     onSave: (UpdateProfileRequest) -> Unit
 ) {
@@ -300,8 +421,6 @@ private fun EditProfileDialog(
     var sleepTime by remember { mutableStateOf(user.sleepTime.take(5)) }
     var productiveStart by remember { mutableStateOf(user.productiveStart.take(5)) }
     var productiveEnd by remember { mutableStateOf(user.productiveEnd.take(5)) }
-    var currentPassword by remember { mutableStateOf("") }
-    var newPassword by remember { mutableStateOf("") }
     var localError by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
@@ -309,7 +428,7 @@ private fun EditProfileDialog(
         title = { Text("Edit Profil") },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                localError?.let {
+                (localError ?: serverError)?.let {
                     Text(
                         text = it,
                         color = MaterialTheme.colorScheme.error,
@@ -332,16 +451,72 @@ private fun EditProfileDialog(
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TimePickerField(productiveStart, { productiveStart = it }, "Mulai Fokus", Modifier.weight(1f))
-                    TimePickerField(productiveEnd, { productiveEnd = it }, "Selesai Fokus", Modifier.weight(1f))
+                    TimePickerField(productiveStart, { productiveStart = it; localError = null }, "Mulai Fokus", Modifier.weight(1f))
+                    TimePickerField(productiveEnd, { productiveEnd = it; localError = null }, "Selesai Fokus", Modifier.weight(1f))
                 }
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = "Ubah Password (opsional)",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(6.dp))
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !isLoading,
+                onClick = {
+                    when {
+                        nickname.trim().length < 2 -> {
+                            localError = "Nickname minimal 2 karakter."
+                        }
+                        productiveEnd <= productiveStart -> {
+                            localError = "Jam selesai fokus harus lebih besar dari jam mulai fokus."
+                        }
+                        else -> {
+                            onSave(
+                                UpdateProfileRequest(
+                                    nickname = nickname.trim(),
+                                    wakeTime = wakeTime,
+                                    sleepTime = sleepTime,
+                                    productiveStart = productiveStart,
+                                    productiveEnd = productiveEnd
+                                )
+                            )
+                        }
+                    }
+                }
+            ) {
+                Text("Simpan Perubahan")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Batal")
+            }
+        }
+    )
+}
+
+@Composable
+private fun ChangePasswordDialog(
+    isLoading: Boolean,
+    serverError: String?,
+    onDismiss: () -> Unit,
+    onSave: (currentPassword: String, newPassword: String) -> Unit
+) {
+    var currentPassword by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+    var localError by remember { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Ubah Password") },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                (localError ?: serverError)?.let {
+                    Text(
+                        text = it,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                }
                 OutlinedTextField(
                     value = currentPassword,
                     onValueChange = { currentPassword = it; localError = null },
@@ -351,11 +526,21 @@ private fun EditProfileDialog(
                     shape = RoundedCornerShape(30.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
                 OutlinedTextField(
                     value = newPassword,
                     onValueChange = { newPassword = it; localError = null },
                     label = { Text("Password Baru (min. 6)") },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    shape = RoundedCornerShape(30.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = confirmPassword,
+                    onValueChange = { confirmPassword = it; localError = null },
+                    label = { Text("Konfirmasi Password Baru") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     shape = RoundedCornerShape(30.dp),
@@ -368,32 +553,20 @@ private fun EditProfileDialog(
                 enabled = !isLoading,
                 onClick = {
                     when {
-                        nickname.trim().length < 2 -> {
-                            localError = "Nickname minimal 2 karakter."
+                        currentPassword.isEmpty() -> {
+                            localError = "Password lama wajib diisi."
                         }
-                        newPassword.isNotEmpty() && currentPassword.isEmpty() -> {
-                            localError = "Password lama wajib diisi untuk mengubah password."
-                        }
-                        newPassword.isNotEmpty() && newPassword.length < 6 -> {
+                        newPassword.length < 6 -> {
                             localError = "Password baru minimal 6 karakter."
                         }
-                        else -> {
-                            onSave(
-                                UpdateProfileRequest(
-                                    nickname = nickname.trim(),
-                                    wakeTime = wakeTime,
-                                    sleepTime = sleepTime,
-                                    productiveStart = productiveStart,
-                                    productiveEnd = productiveEnd,
-                                    currentPassword = currentPassword.ifBlank { null },
-                                    newPassword = newPassword.ifBlank { null }
-                                )
-                            )
+                        newPassword != confirmPassword -> {
+                            localError = "Konfirmasi password baru tidak cocok."
                         }
+                        else -> onSave(currentPassword, newPassword)
                     }
                 }
             ) {
-                Text("Simpan Perubahan")
+                Text("Simpan Password")
             }
         },
         dismissButton = {
