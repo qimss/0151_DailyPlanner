@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.fragment.app.FragmentActivity
@@ -36,17 +37,23 @@ import com.example.dailyplanner.viewmodel.AuthViewModelFactory
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import com.example.dailyplanner.local.BiometricHelper
 import com.example.dailyplanner.repository.RoutineRepository
+import com.example.dailyplanner.repository.TaskRepository
 import com.example.dailyplanner.view.ProfileScreen
 import com.example.dailyplanner.view.routine.RoutineScreen
+import com.example.dailyplanner.view.timeline.TimelineScreen
 import com.example.dailyplanner.viewmodel.RoutineViewModel
 import com.example.dailyplanner.viewmodel.RoutineViewModelFactory
+import com.example.dailyplanner.viewmodel.TaskViewModel
+import com.example.dailyplanner.viewmodel.TaskViewModelFactory
 
 private data class BottomNavItem(
     val route: String,
@@ -84,6 +91,14 @@ fun DailyPlannerNavGraph(
         factory = RoutineViewModelFactory(routineRepository)
     )
 
+    val taskRepository = remember(tokenManager) {
+        val taskApi = RetrofitClient.createTaskApiService(tokenManager)
+        TaskRepository(taskApi)
+    }
+    val taskViewModel: TaskViewModel = viewModel(
+        factory = TaskViewModelFactory(taskRepository)
+    )
+
     val bottomNavItems = listOf(
         BottomNavItem(Routes.TIMELINE, "Linimasa", Icons.Default.Today),
         BottomNavItem(Routes.ROUTINE, "Jadwal", Icons.Default.CalendarMonth),
@@ -98,7 +113,12 @@ fun DailyPlannerNavGraph(
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
+                NavigationBar(
+                    modifier = Modifier
+                        .height(64.dp)
+                        .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
+                    windowInsets = WindowInsets(0, 0, 0, 0)
+                ) {
                     bottomNavItems.forEach { item ->
                         NavigationBarItem(
                             selected = currentRoute == item.route,
@@ -207,7 +227,7 @@ fun DailyPlannerNavGraph(
             }
 
             composable(Routes.TIMELINE) {
-                PlaceholderScreen("Linimasa Harian (Segera Hadir)")
+                TimelineScreen(viewModel = taskViewModel)
             }
 
             composable(Routes.ROUTINE) {
