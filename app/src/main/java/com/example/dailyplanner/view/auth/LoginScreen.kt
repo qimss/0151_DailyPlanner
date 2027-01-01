@@ -13,7 +13,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -36,6 +38,7 @@ fun LoginScreen(
     onLoginSuccess: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val loginRequiredError = stringResource(R.string.error_login_required)
 
     var identifier by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -47,13 +50,13 @@ fun LoginScreen(
             .fillMaxSize()
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(24.dp),
+            .padding(dimensionResource(R.dimen.auth_screen_padding)),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         AnimatedTimeLogo()
         Text(
-            text = "DailyPlanner",
+            text = stringResource(R.string.brand_name),
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
@@ -96,9 +99,9 @@ fun LoginScreen(
                 identifier = it
                 localError = null
             },
-            label = { Text("Nickname atau Email") },
+            label = { Text(stringResource(R.string.label_nickname_or_email)) },
             singleLine = true,
-            shape = RoundedCornerShape(30.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
             modifier = Modifier.fillMaxWidth().semantics{
                 contentType = ContentType.Username + ContentType.EmailAddress
             }
@@ -112,8 +115,8 @@ fun LoginScreen(
                 password = it
                 localError = null
             },
-            label = { Text("Password") },
-            shape = RoundedCornerShape(30.dp),
+            label = { Text(stringResource(R.string.label_password)) },
+            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
             singleLine = true,
             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -121,7 +124,9 @@ fun LoginScreen(
                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
                     Icon(
                         imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                        contentDescription = if (passwordVisible) "Sembunyikan password" else "Tampilkan password"
+                        contentDescription = stringResource(
+                            if (passwordVisible) R.string.cd_hide_password else R.string.cd_show_password
+                        )
                     )
                 }
             },
@@ -130,12 +135,12 @@ fun LoginScreen(
             }
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xxl)))
 
         Button(
             onClick = {
                 if (identifier.isBlank() || password.isBlank()) {
-                    localError = "Nickname/Email dan Password wajib diisi."
+                    localError = loginRequiredError
                 } else {
                     viewModel.login(identifier.trim(), password, onSuccess = onLoginSuccess)
                 }
@@ -143,7 +148,7 @@ fun LoginScreen(
             enabled = !uiState.isLoading,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(50.dp)
+                .height(dimensionResource(R.dimen.button_height))
         ) {
             if (uiState.isLoading) {
                 CircularProgressIndicator(
@@ -152,23 +157,23 @@ fun LoginScreen(
                     color = MaterialTheme.colorScheme.onPrimary
                 )
             } else {
-                Text("Login")
+                Text(stringResource(R.string.action_login))
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_lg)))
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Belum punya akun? ",
+                text = stringResource(R.string.prompt_no_account),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = "Daftar",
+                text = stringResource(R.string.action_register),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = colorResource(R.color.register_color),

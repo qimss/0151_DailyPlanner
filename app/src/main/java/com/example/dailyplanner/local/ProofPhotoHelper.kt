@@ -1,4 +1,4 @@
-package com.example.dailyplanner.helper
+package com.example.dailyplanner.local
 
 import android.content.Context
 import android.net.Uri

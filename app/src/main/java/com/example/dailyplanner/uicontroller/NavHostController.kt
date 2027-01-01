@@ -17,6 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import com.example.dailyplanner.R
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -138,11 +141,11 @@ fun DailyPlannerNavGraph(
     )
 
     val bottomNavItems = listOf(
-        BottomNavItem(Routes.TIMELINE, "Linimasa", Icons.Default.Today),
-        BottomNavItem(Routes.ROUTINE, "Jadwal", Icons.Default.CalendarMonth),
-        BottomNavItem(Routes.TARGET, "Target", Icons.Default.TrackChanges),
-        BottomNavItem(Routes.EVALUATION, "Evaluasi", Icons.Default.BarChart),
-        BottomNavItem(Routes.PROFILE, "Profil", Icons.Default.Person)
+        BottomNavItem(Routes.TIMELINE, stringResource(R.string.nav_timeline), Icons.Default.Today),
+        BottomNavItem(Routes.ROUTINE, stringResource(R.string.nav_routine), Icons.Default.CalendarMonth),
+        BottomNavItem(Routes.TARGET, stringResource(R.string.nav_target), Icons.Default.TrackChanges),
+        BottomNavItem(Routes.EVALUATION, stringResource(R.string.nav_evaluation), Icons.Default.BarChart),
+        BottomNavItem(Routes.PROFILE, stringResource(R.string.nav_profile), Icons.Default.Person)
     )
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -154,8 +157,13 @@ fun DailyPlannerNavGraph(
             if (showBottomBar) {
                 NavigationBar(
                     modifier = Modifier
-                        .height(64.dp)
-                        .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
+                        .height(dimensionResource(R.dimen.nav_bar_height))
+                        .clip(
+                            RoundedCornerShape(
+                                topStart = dimensionResource(R.dimen.radius_nav_top),
+                                topEnd = dimensionResource(R.dimen.radius_nav_top)
+                            )
+                        ),
                     windowInsets = WindowInsets(0, 0, 0, 0)
                 ) {
                     bottomNavItems.forEach { item ->

@@ -19,6 +19,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import com.example.dailyplanner.R
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -136,7 +139,7 @@ fun RoutineScreen(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(30.dp),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -271,7 +274,7 @@ fun RoutineScreen(
             title = "Hapus Jadwal Rutin",
             message = "Yakin ingin menghapus jadwal ini?",
             confirmText = "Hapus",
-            dismissText = "Batal",
+            dismissText = stringResource(R.string.action_cancel),
             isDestructive = true,
             onConfirm = {
                 deletingRoutine = null
@@ -387,7 +390,7 @@ private fun RoutineFormDialog(
 
     AlertDialog(
         onDismissRequest = { if (!isSubmitting) onDismiss() },
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.dialog_horizontal_padding)),
         properties = DialogProperties(usePlatformDefaultWidth = false),
         title = {
             Text(
@@ -407,7 +410,7 @@ private fun RoutineFormDialog(
                     onValueChange = { title = it; localError = null },
                     label = { Text("Judul Kegiatan") },
                     singleLine = true,
-                    shape = RoundedCornerShape(30.dp),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -456,7 +459,7 @@ private fun RoutineFormDialog(
                     onValueChange = { location = it },
                     label = { Text("Lokasi (opsional)") },
                     singleLine = true,
-                    shape = RoundedCornerShape(30.dp),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -491,7 +494,7 @@ private fun RoutineFormDialog(
                         strokeWidth = 2.dp
                     )
                 } else {
-                    Text("Simpan")
+                    Text(stringResource(R.string.action_save))
                 }
             }
         },
@@ -500,7 +503,7 @@ private fun RoutineFormDialog(
                 enabled = !isSubmitting,
                 onClick = onDismiss
             ) {
-                Text("Batal")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )

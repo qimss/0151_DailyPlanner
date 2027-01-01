@@ -27,12 +27,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.example.dailyplanner.R
+import com.example.dailyplanner.helper.validateDailySchedule
 import com.example.dailyplanner.modeldata.UpdateProfileRequest
 import com.example.dailyplanner.modeldata.User
 import com.example.dailyplanner.view.components.ConfirmDialog
@@ -64,10 +68,15 @@ fun ProfileScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 88.dp)
+                .padding(
+                    start = dimensionResource(R.dimen.screen_padding),
+                    end = dimensionResource(R.dimen.screen_padding),
+                    top = dimensionResource(R.dimen.spacing_md),
+                    bottom = dimensionResource(R.dimen.list_bottom_padding_fab)
+                )
         ) {
             Text(
-                text = "Profil & Preferensi",
+                text = stringResource(R.string.title_profile),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
@@ -224,7 +233,7 @@ fun ProfileScreen(
                 ) {
                     if (uiState.user != null) {
                         ProfileFabAction(
-                            label = "Edit Profil",
+                            label = stringResource(R.string.action_edit_profile),
                             icon = Icons.Default.Edit,
                             onClick = {
                                 fabExpanded = false
@@ -233,7 +242,7 @@ fun ProfileScreen(
                             }
                         )
                         ProfileFabAction(
-                            label = "Ubah Password",
+                            label = stringResource(R.string.action_change_password),
                             icon = Icons.Default.Lock,
                             onClick = {
                                 fabExpanded = false
@@ -243,7 +252,7 @@ fun ProfileScreen(
                         )
                     }
                     ProfileFabAction(
-                        label = "Log Out",
+                        label = stringResource(R.string.action_logout),
                         icon = Icons.AutoMirrored.Filled.Logout,
                         onClick = {
                             fabExpanded = false
@@ -251,7 +260,7 @@ fun ProfileScreen(
                         }
                     )
                     ProfileFabAction(
-                        label = "Hapus Akun",
+                        label = stringResource(R.string.action_delete_account),
                         icon = Icons.Default.DeleteForever,
                         isDestructive = true,
                         onClick = {
@@ -430,12 +439,13 @@ private fun EditProfileDialog(
     var productiveStart by remember { mutableStateOf(user.productiveStart.take(5)) }
     var productiveEnd by remember { mutableStateOf(user.productiveEnd.take(5)) }
     var localError by remember { mutableStateOf<String?>(null) }
+    val nicknameMinError = stringResource(R.string.error_nickname_min)
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.dialog_horizontal_padding)),
         properties = DialogProperties(usePlatformDefaultWidth = false),
-        title = { Text("Edit Profil") },
+        title = { Text(stringResource(R.string.action_edit_profile)) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 (localError ?: serverError)?.let {
@@ -449,15 +459,15 @@ private fun EditProfileDialog(
                 OutlinedTextField(
                     value = nickname,
                     onValueChange = { nickname = it; localError = null },
-                    label = { Text("Nickname") },
+                    label = { Text(stringResource(R.string.label_nickname)) },
                     singleLine = true,
-                    shape = RoundedCornerShape(30.dp),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TimePickerField(wakeTime, { wakeTime = it }, "Bangun", Modifier.weight(1f))
-                    TimePickerField(sleepTime, { sleepTime = it }, "Tidur", Modifier.weight(1f))
+                    TimePickerField(wakeTime, { wakeTime = it; localError = null }, "Bangun", Modifier.weight(1f))
+                    TimePickerField(sleepTime, { sleepTime = it; localError = null }, "Tidur", Modifier.weight(1f))
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -470,12 +480,18 @@ private fun EditProfileDialog(
             TextButton(
                 enabled = !isLoading,
                 onClick = {
+                    val scheduleError = validateDailySchedule(
+                        wakeTime = wakeTime,
+                        sleepTime = sleepTime,
+                        productiveStart = productiveStart,
+                        productiveEnd = productiveEnd
+                    )
                     when {
                         nickname.trim().length < 2 -> {
-                            localError = "Nickname minimal 2 karakter."
+                            localError = nicknameMinError
                         }
-                        productiveEnd <= productiveStart -> {
-                            localError = "Jam selesai fokus harus lebih besar dari jam mulai fokus."
+                        scheduleError != null -> {
+                            localError = scheduleError
                         }
                         else -> {
                             onSave(
@@ -491,12 +507,12 @@ private fun EditProfileDialog(
                     }
                 }
             ) {
-                Text("Simpan Perubahan")
+                Text(stringResource(R.string.action_save_changes))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Batal")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )
@@ -513,12 +529,13 @@ private fun ChangePasswordDialog(
     var newPassword by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
     var localError by remember { mutableStateOf<String?>(null) }
+    val passwordMinError = stringResource(R.string.error_password_min)
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.dialog_horizontal_padding)),
         properties = DialogProperties(usePlatformDefaultWidth = false),
-        title = { Text("Ubah Password") },
+        title = { Text(stringResource(R.string.action_change_password)) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 (localError ?: serverError)?.let {
@@ -535,27 +552,27 @@ private fun ChangePasswordDialog(
                     label = { Text("Password Lama") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
-                    shape = RoundedCornerShape(30.dp),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                     modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_md_compact)))
                 OutlinedTextField(
                     value = newPassword,
                     onValueChange = { newPassword = it; localError = null },
                     label = { Text("Password Baru (min. 6)") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
-                    shape = RoundedCornerShape(30.dp),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                     modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_md_compact)))
                 OutlinedTextField(
                     value = confirmPassword,
                     onValueChange = { confirmPassword = it; localError = null },
                     label = { Text("Konfirmasi Password Baru") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
-                    shape = RoundedCornerShape(30.dp),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -569,7 +586,7 @@ private fun ChangePasswordDialog(
                             localError = "Password lama wajib diisi."
                         }
                         newPassword.length < 6 -> {
-                            localError = "Password baru minimal 6 karakter."
+                            localError = passwordMinError
                         }
                         newPassword != confirmPassword -> {
                             localError = "Konfirmasi password baru tidak cocok."
@@ -583,7 +600,7 @@ private fun ChangePasswordDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Batal")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )

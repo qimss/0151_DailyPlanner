@@ -21,12 +21,15 @@ import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.dailyplanner.R
+import com.example.dailyplanner.helper.validateDailySchedule
 import com.example.dailyplanner.view.components.TimePickerField
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.dailyplanner.viewmodel.AuthViewModel
@@ -37,6 +40,8 @@ fun RegisterScreen(
     onNavigateToLogin: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val registerRequiredError = stringResource(R.string.error_register_required)
+    val passwordMinError = stringResource(R.string.error_password_min)
 
     var nickname by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
@@ -55,10 +60,10 @@ fun RegisterScreen(
             .fillMaxSize()
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(24.dp)
+            .padding(dimensionResource(R.dimen.auth_screen_padding))
     ) {
         Text(
-            text = "Daftar Akun",
+            text = stringResource(R.string.title_register),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
@@ -88,9 +93,9 @@ fun RegisterScreen(
         OutlinedTextField(
             value = nickname,
             onValueChange = { nickname = it; localError = null },
-            label = { Text("Nickname") },
+            label = { Text(stringResource(R.string.label_nickname)) },
             singleLine = true,
-            shape = RoundedCornerShape(30.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics { contentType = ContentType.Username }
@@ -107,9 +112,9 @@ fun RegisterScreen(
                     viewModel.checkEmailAvailability(it.trim())
                 }
             },
-            label = { Text("Email") },
+            label = { Text(stringResource(R.string.label_email)) },
             singleLine = true,
-            shape = RoundedCornerShape(30.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             supportingText = {
                 when (uiState.isEmailAvailable) {
@@ -126,9 +131,9 @@ fun RegisterScreen(
         OutlinedTextField(
             value = password,
             onValueChange = { password = it; localError = null },
-            label = { Text("Password (min. 6 karakter)") },
+            label = { Text(stringResource(R.string.label_password_min)) },
             singleLine = true,
-            shape = RoundedCornerShape(30.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             trailingIcon = {
@@ -155,31 +160,31 @@ fun RegisterScreen(
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TimePickerField(
                 value = wakeTime,
-                onValueChange = { wakeTime = it },
-                label = "Jam Bangun",
+                onValueChange = { wakeTime = it; localError = null },
+                label = stringResource(R.string.label_wake_time),
                 modifier = Modifier.weight(1f)
             )
             TimePickerField(
                 value = sleepTime,
-                onValueChange = { sleepTime = it },
-                label = "Jam Tidur",
+                onValueChange = { sleepTime = it; localError = null },
+                label = stringResource(R.string.label_sleep_time),
                 modifier = Modifier.weight(1f)
             )
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_md)))
 
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_md))) {
             TimePickerField(
                 value = productiveStart,
-                onValueChange = { productiveStart = it },
-                label = "Mulai Produktif",
+                onValueChange = { productiveStart = it; localError = null },
+                label = stringResource(R.string.label_productive_start),
                 modifier = Modifier.weight(1f)
             )
             TimePickerField(
                 value = productiveEnd,
-                onValueChange = { productiveEnd = it },
-                label = "Selesai Produktif",
+                onValueChange = { productiveEnd = it; localError = null },
+                label = stringResource(R.string.label_productive_end),
                 modifier = Modifier.weight(1f)
             )
         }
@@ -222,17 +227,21 @@ fun RegisterScreen(
 
         Button(
             onClick = {
-                val timeRegex = Regex("^([01]\\d|2[0-3]):([0-5]\\d)$")
+                val scheduleError = validateDailySchedule(
+                    wakeTime = wakeTime,
+                    sleepTime = sleepTime,
+                    productiveStart = productiveStart,
+                    productiveEnd = productiveEnd
+                )
                 when {
                     nickname.isBlank() || email.isBlank() || password.isBlank() -> {
-                        localError = "Nickname, Email, dan Password wajib diisi."
+                        localError = registerRequiredError
                     }
                     password.length < 6 -> {
-                        localError = "Password minimal 6 karakter."
+                        localError = passwordMinError
                     }
-                    !timeRegex.matches(wakeTime) || !timeRegex.matches(sleepTime) ||
-                            !timeRegex.matches(productiveStart) || !timeRegex.matches(productiveEnd) -> {
-                        localError = "Format jam harus HH:mm (contoh: 06:00, 22:00)."
+                    scheduleError != null -> {
+                        localError = scheduleError
                     }
                     else -> {
                         viewModel.register(
@@ -249,10 +258,10 @@ fun RegisterScreen(
                 }
             },
             enabled = !uiState.isLoading,
-            shape = RoundedCornerShape(30.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(50.dp)
+                .height(dimensionResource(R.dimen.button_height))
         ) {
             if (uiState.isLoading) {
                 CircularProgressIndicator(
@@ -261,23 +270,23 @@ fun RegisterScreen(
                     color = MaterialTheme.colorScheme.onPrimary
                 )
             } else {
-                Text("Daftar")
+                Text(stringResource(R.string.action_register))
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_md)))
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Sudah punya akun? ",
+                text = stringResource(R.string.prompt_have_account),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = "Login",
+                text = stringResource(R.string.action_login),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = colorResource(id = R.color.register_color),

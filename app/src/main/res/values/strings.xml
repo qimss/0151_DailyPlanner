@@ -1,3 +1,55 @@
 <resources>
     <string name="app_name">Daily Planner</string>
+    <string name="brand_name">DailyPlanner</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">Batal</string>
+    <string name="action_save">Simpan</string>
+    <string name="action_saving">Menyimpan…</string>
+    <string name="action_save_changes">Simpan Perubahan</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_yes">Ya</string>
+    <string name="action_no">Tidak</string>
+    <string name="action_pick">Pilih</string>
+    <string name="action_login">Login</string>
+    <string name="action_register">Daftar</string>
+    <string name="action_logout">Log Out</string>
+    <string name="action_edit_profile">Edit Profil</string>
+    <string name="action_change_password">Ubah Password</string>
+    <string name="action_delete_account">Hapus Akun</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_timeline">Linimasa</string>
+    <string name="nav_routine">Jadwal</string>
+    <string name="nav_target">Target</string>
+    <string name="nav_evaluation">Evaluasi</string>
+    <string name="nav_profile">Profil</string>
+
+    <!-- Auth & Profile Labels -->
+    <string name="title_register">Daftar Akun</string>
+    <string name="title_profile">Profil &amp; Preferensi</string>
+    <string name="label_nickname">Nickname</string>
+    <string name="label_nickname_or_email">Nickname atau Email</string>
+    <string name="label_email">Email</string>
+    <string name="label_password">Password</string>
+    <string name="label_password_min">Password (min. 6 karakter)</string>
+    <string name="label_wake_time">Jam Bangun</string>
+    <string name="label_sleep_time">Jam Tidur</string>
+    <string name="label_productive_start">Mulai Produktif</string>
+    <string name="label_productive_end">Selesai Produktif</string>
+    <string name="prompt_no_account">Belum punya akun? </string>
+    <string name="prompt_have_account">Sudah punya akun? </string>
+    <string name="cd_show_password">Tampilkan password</string>
+    <string name="cd_hide_password">Sembunyikan password</string>
+
+    <!-- Proof Photo Picker -->
+    <string name="label_camera">Kamera</string>
+    <string name="label_gallery">Galeri</string>
+
+    <!-- Validation Messages -->
+    <string name="error_password_required">Password wajib diisi.</string>
+    <string name="error_password_min">Password minimal 6 karakter.</string>
+    <string name="error_nickname_min">Nickname minimal 2 karakter.</string>
+    <string name="error_login_required">Nickname/Email dan Password wajib diisi.</string>
+    <string name="error_register_required">Nickname, Email, dan Password wajib diisi.</string>
 </resources>

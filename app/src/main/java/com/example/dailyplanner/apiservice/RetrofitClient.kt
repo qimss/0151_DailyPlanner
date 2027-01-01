@@ -25,31 +25,50 @@ object RetrofitClient {
         explicitNulls = false
     }
 
+    @Volatile
+    private var cachedRetrofit: Retrofit? = null
+
+    private val refreshApi: AuthApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .build()
+            .create(AuthApiService::class.java)
+    }
+
     fun createAuthApiService(tokenManager: TokenManager): AuthApiService {
-        return createAuthenticatedRetrofit(tokenManager).create(AuthApiService::class.java)
+        return getAuthenticatedRetrofit(tokenManager).create(AuthApiService::class.java)
     }
 
     fun createRoutineApiService(tokenManager: TokenManager): RoutineApiService {
-        return createAuthenticatedRetrofit(tokenManager).create(RoutineApiService::class.java)
+        return getAuthenticatedRetrofit(tokenManager).create(RoutineApiService::class.java)
     }
 
     fun createTaskApiService(tokenManager: TokenManager): TaskApiService {
-        return createAuthenticatedRetrofit(tokenManager).create(TaskApiService::class.java)
+        return getAuthenticatedRetrofit(tokenManager).create(TaskApiService::class.java)
     }
 
     fun createGoalApiService(tokenManager: TokenManager): GoalApiService {
-        return createAuthenticatedRetrofit(tokenManager).create(GoalApiService::class.java)
+        return getAuthenticatedRetrofit(tokenManager).create(GoalApiService::class.java)
     }
 
     fun createEvaluationApiService(tokenManager: TokenManager): EvaluationApiService {
-        return createAuthenticatedRetrofit(tokenManager).create(EvaluationApiService::class.java)
+        return getAuthenticatedRetrofit(tokenManager).create(EvaluationApiService::class.java)
     }
 
     fun createAiApiService(tokenManager: TokenManager): AiApiService {
-        return createAuthenticatedRetrofit(tokenManager).create(AiApiService::class.java)
+        return getAuthenticatedRetrofit(tokenManager).create(AiApiService::class.java)
     }
 
-    private fun createAuthenticatedRetrofit(tokenManager: TokenManager): Retrofit {
+    private fun getAuthenticatedRetrofit(tokenManager: TokenManager): Retrofit {
+        return cachedRetrofit ?: synchronized(this) {
+            cachedRetrofit ?: buildAuthenticatedRetrofit(tokenManager).also {
+                cachedRetrofit = it
+            }
+        }
+    }
+
+    private fun buildAuthenticatedRetrofit(tokenManager: TokenManager): Retrofit {
         val loggingInterceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
@@ -64,12 +83,6 @@ object RetrofitClient {
             }
             chain.proceed(requestBuilder.build())
         }
-
-        val refreshRetrofit = Retrofit.Builder()
-            .baseUrl(BASE_URL)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
-        val refreshApi = refreshRetrofit.create(AuthApiService::class.java)
 
         val tokenAuthenticator = object : Authenticator {
             override fun authenticate(route: Route?, response: Response): Request? {

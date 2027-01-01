@@ -150,6 +150,7 @@ class TaskViewModel(
         endTime: String,
         deadline: String?,
         status: String?,
+        isAiRecommended: Boolean? = null,
         onSuccess: () -> Unit
     ) {
         viewModelScope.launch {
@@ -163,7 +164,8 @@ class TaskViewModel(
                 startTime = startTime,
                 endTime = endTime,
                 deadline = deadline?.trim()?.takeIf { it.isNotEmpty() },
-                status = status
+                status = status,
+                isAiRecommended = isAiRecommended
             )
             repository.updateTask(id, request)
                 .onSuccess {

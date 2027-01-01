@@ -14,7 +14,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
+import com.example.dailyplanner.R
 
 @Composable
 fun AnimatedTimeLogo(modifier: Modifier = Modifier) {
@@ -40,10 +43,10 @@ fun AnimatedTimeLogo(modifier: Modifier = Modifier) {
         label = "sparkle_scale"
     )
 
-    val indigoColor = Color(0xFF3E38D8)
-    val blueColor = Color(0xFF0E85E5)
+    val indigoColor = colorResource(R.color.logo_indigo)
+    val blueColor = colorResource(R.color.logo_blue)
 
-    Canvas(modifier = modifier.size(104.dp)) {
+    Canvas(modifier = modifier.size(dimensionResource(R.dimen.logo_size))) {
         val scale = size.minDimension / 240f
         val cx = 108f * scale
         val cy = 134f * scale

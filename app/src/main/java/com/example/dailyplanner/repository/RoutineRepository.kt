@@ -1,12 +1,11 @@
 package com.example.dailyplanner.repository
 
-import com.example.dailyplanner.apiservice.RetrofitClient
 import com.example.dailyplanner.apiservice.RoutineApiService
-import com.example.dailyplanner.modeldata.ApiResponse
+import com.example.dailyplanner.helper.parseErrorMessage
+import com.example.dailyplanner.helper.safeApiCall
 import com.example.dailyplanner.modeldata.CreateRoutineRequest
 import com.example.dailyplanner.modeldata.Routine
 import com.example.dailyplanner.modeldata.UpdateRoutineRequest
-import retrofit2.Response
 
 class RoutineRepository(
     private val api: RoutineApiService
@@ -50,15 +49,16 @@ class RoutineRepository(
         }
     }
 
-    suspend fun updateRoutine(id: Int, request: UpdateRoutineRequest): Result<Routine> = safeApiCall {
-        val res = api.updateRoutine(id, request)
-        val body = res.body()
-        if (res.isSuccessful && body?.success == true && body.data != null) {
-            Result.success(body.data)
-        } else {
-            Result.failure(Exception(parseErrorMessage(res)))
+    suspend fun updateRoutine(id: Int, request: UpdateRoutineRequest): Result<Routine> =
+        safeApiCall {
+            val res = api.updateRoutine(id, request)
+            val body = res.body()
+            if (res.isSuccessful && body?.success == true && body.data != null) {
+                Result.success(body.data)
+            } else {
+                Result.failure(Exception(parseErrorMessage(res)))
+            }
         }
-    }
 
     suspend fun deleteRoutine(id: Int): Result<String> = safeApiCall {
         val res = api.deleteRoutine(id)
@@ -67,28 +67,6 @@ class RoutineRepository(
             Result.success(body.message ?: "Jadwal rutin berhasil dihapus.")
         } else {
             Result.failure(Exception(parseErrorMessage(res)))
-        }
-    }
-
-    private suspend fun <T> safeApiCall(call: suspend () -> Result<T>): Result<T> {
-        return try {
-            call()
-        } catch (e: Exception) {
-            Result.failure(Exception("Gagal terhubung ke server. Periksa koneksi internet Anda."))
-        }
-    }
-
-    private fun <T> parseErrorMessage(response: Response<T>): String {
-        return try {
-            val errorJson = response.errorBody()?.string()
-            if (!errorJson.isNullOrBlank()) {
-                val parsed = RetrofitClient.json.decodeFromString<ApiResponse<Unit?>>(errorJson)
-                parsed.message ?: "Terjadi kesalahan (${response.code()})"
-            } else {
-                "Terjadi kesalahan (${response.code()})"
-            }
-        } catch (_: Exception) {
-            "Terjadi kesalahan (${response.code()})"
         }
     }
 }

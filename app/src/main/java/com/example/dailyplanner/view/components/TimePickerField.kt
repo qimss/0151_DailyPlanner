@@ -15,9 +15,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import com.example.dailyplanner.R
 import java.util.Locale
 
 @Composable
@@ -42,13 +45,13 @@ fun TimePickerField(
                 )
             },
             singleLine = true,
-            shape = RoundedCornerShape(30.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
             modifier = Modifier.fillMaxWidth()
         )
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .clip(RoundedCornerShape(30.dp))
+                .clip(RoundedCornerShape(dimensionResource(R.dimen.radius_pill)))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null
@@ -87,7 +90,7 @@ private fun ScrollableTimePickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.dialog_horizontal_padding)),
         properties = DialogProperties(usePlatformDefaultWidth = false),
         title = {
             Text(
@@ -124,12 +127,12 @@ private fun ScrollableTimePickerDialog(
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(selectedHour, selectedMinute) }) {
-                Text("Pilih")
+                Text(stringResource(R.string.action_pick))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Batal")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )

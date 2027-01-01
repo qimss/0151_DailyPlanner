@@ -28,6 +28,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import com.example.dailyplanner.R
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -203,7 +206,7 @@ fun TargetScreen(
                             }
                         },
                         singleLine = true,
-                        shape = RoundedCornerShape(30.dp),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -227,7 +230,12 @@ fun TargetScreen(
                 } else {
                     val grouped = uiState.goals.groupBy { it.category }
                     LazyColumn(
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 88.dp),
+                        contentPadding = PaddingValues(
+    start = dimensionResource(R.dimen.screen_padding),
+    end = dimensionResource(R.dimen.screen_padding),
+    top = dimensionResource(R.dimen.spacing_xs),
+    bottom = dimensionResource(R.dimen.list_bottom_padding_fab)
+),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         items(items = visibleCategories, key = { it }) { cat ->
@@ -676,7 +684,7 @@ private fun GoalFormDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.dialog_horizontal_padding)),
         properties = DialogProperties(usePlatformDefaultWidth = false),
         title = { Text(if (isCreateMode) "Tambah ${shortCategoryLabel(defaultCat)}" else "Edit Target") },
         text = {
@@ -711,7 +719,7 @@ private fun GoalFormDialog(
                         )
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(30.dp),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -738,7 +746,7 @@ private fun GoalFormDialog(
                         label = { Text("Nominal Target") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
-                        shape = RoundedCornerShape(30.dp),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -793,11 +801,11 @@ private fun GoalFormDialog(
                     )
                 }
             ) {
-                Text(if (isSubmitting) "Menyimpan..." else "Simpan")
+                Text(if (isSubmitting) stringResource(R.string.action_saving) else stringResource(R.string.action_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Batal") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         }
     )
 }
@@ -826,13 +834,13 @@ private fun GoalDatePickerField(
                 )
             },
             singleLine = true,
-            shape = RoundedCornerShape(30.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
             modifier = Modifier.fillMaxWidth()
         )
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .clip(RoundedCornerShape(30.dp))
+                .clip(RoundedCornerShape(dimensionResource(R.dimen.radius_pill)))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null

@@ -1,7 +1,6 @@
 package com.example.dailyplanner.view.timeline
 
 import android.app.DatePickerDialog
-import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,6 +31,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import com.example.dailyplanner.R
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -90,7 +92,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import java.io.File
-import com.example.dailyplanner.helper.ProofPhotoHelper
+import com.example.dailyplanner.local.ProofPhotoHelper
 import com.example.dailyplanner.modeldata.AiSlotOption
 import com.example.dailyplanner.modeldata.AiUiState
 import com.example.dailyplanner.modeldata.RescheduleData
@@ -225,7 +227,7 @@ fun TimelineScreen(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(30.dp),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -272,7 +274,12 @@ fun TimelineScreen(
                     EmptyState("Belum ada jadwal pada tanggal ini.")
                 } else {
                     LazyColumn(
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 88.dp),
+                        contentPadding = PaddingValues(
+    start = dimensionResource(R.dimen.screen_padding),
+    end = dimensionResource(R.dimen.screen_padding),
+    top = dimensionResource(R.dimen.spacing_xs),
+    bottom = dimensionResource(R.dimen.list_bottom_padding_fab)
+),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(
@@ -318,7 +325,12 @@ fun TimelineScreen(
                     EmptyState("Tidak ada aktivitas sesuai filter.")
                 } else {
                     LazyColumn(
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 88.dp),
+                        contentPadding = PaddingValues(
+    start = dimensionResource(R.dimen.screen_padding),
+    end = dimensionResource(R.dimen.screen_padding),
+    top = dimensionResource(R.dimen.spacing_xs),
+    bottom = dimensionResource(R.dimen.list_bottom_padding_fab)
+),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(items = uiState.tasks, key = { it.id }) { task ->
@@ -514,6 +526,7 @@ fun TimelineScreen(
             task = task,
             aiUiState = aiUiState,
             isSubmitting = uiState.isSubmitting,
+            saveError = uiState.errorMessage,
             onRetry = { aiViewModel.rescheduleTask(taskId = task.id) },
             onSelectSlot = { targetDate, slot ->
                 viewModel.updateTask(
@@ -527,6 +540,7 @@ fun TimelineScreen(
                     endTime = formatShortTime(slot.endTime),
                     deadline = task.deadline,
                     status = "Belum Selesai",
+                    isAiRecommended = true,
                     onSuccess = {
                         reschedulingTask = null
                         aiViewModel.clearReschedule()
@@ -536,6 +550,7 @@ fun TimelineScreen(
             onDismiss = {
                 reschedulingTask = null
                 aiViewModel.clearReschedule()
+                viewModel.clearMessages()
             }
         )
     }
@@ -796,7 +811,7 @@ private fun TaskFormDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.dialog_horizontal_padding)),
         properties = DialogProperties(usePlatformDefaultWidth = false),
         title = { Text(if (isCreateMode) "Tambah Aktivitas" else "Edit Aktivitas") },
         text = {
@@ -912,7 +927,7 @@ private fun TaskFormDialog(
                         label = { Text("Judul") },
                         singleLine = true,
                         readOnly = !isCreateMode && (category == "Tugas Kampus" || category == "Belajar Mandiri") && initialTask?.goalId != null,
-                        shape = RoundedCornerShape(30.dp),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -921,7 +936,7 @@ private fun TaskFormDialog(
                         onValueChange = { subType = it },
                         label = { Text("Sub-tipe (opsional)") },
                         singleLine = true,
-                        shape = RoundedCornerShape(30.dp),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -1077,7 +1092,7 @@ private fun TaskFormDialog(
                                 }
                             }
                         },
-                        shape = RoundedCornerShape(30.dp)
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill))
                     ) {
                         if (aiUiState.isLoading) {
                             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
@@ -1099,7 +1114,7 @@ private fun TaskFormDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    TextButton(onClick = onDismiss) { Text("Batal") }
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
                     Button(
                         enabled = !isSubmitting && (!pickFromGoal || selectedGoal != null),
                         onClick = {
@@ -1159,7 +1174,7 @@ private fun TaskFormDialog(
                             )
                         }
                     ) {
-                        Text(if (isSubmitting) "Menyimpan..." else "Simpan")
+                        Text(if (isSubmitting) stringResource(R.string.action_saving) else stringResource(R.string.action_save))
                     }
                 }
             }
@@ -1232,7 +1247,7 @@ private fun CompleteTaskDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.dialog_horizontal_padding)),
         properties = DialogProperties(usePlatformDefaultWidth = false),
         title = { Text("Selesaikan Aktivitas") },
         text = {
@@ -1261,7 +1276,7 @@ private fun CompleteTaskDialog(
                         label = { Text("Jarak (km)") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
-                        shape = RoundedCornerShape(30.dp),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
@@ -1270,7 +1285,7 @@ private fun CompleteTaskDialog(
                         label = { Text("Pace (menit/km)") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
-                        shape = RoundedCornerShape(30.dp),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -1304,10 +1319,10 @@ private fun CompleteTaskDialog(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         TextButton(onClick = launchCamera) {
-                            Text("Kamera")
+                            Text(stringResource(R.string.label_camera))
                         }
                         TextButton(onClick = { imagePickerLauncher.launch("image/*") }) {
-                            Text("Galeri")
+                            Text(stringResource(R.string.label_gallery))
                         }
                         TextButton(onClick = { proofPhotoPath = null }) {
                             Text("Hapus", color = MaterialTheme.colorScheme.error)
@@ -1320,7 +1335,7 @@ private fun CompleteTaskDialog(
                     ) {
                         OutlinedButton(
                             onClick = launchCamera,
-                            shape = RoundedCornerShape(30.dp),
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(
@@ -1329,11 +1344,11 @@ private fun CompleteTaskDialog(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Kamera")
+                            Text(stringResource(R.string.label_camera))
                         }
                         OutlinedButton(
                             onClick = { imagePickerLauncher.launch("image/*") },
-                            shape = RoundedCornerShape(30.dp),
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(
@@ -1342,7 +1357,7 @@ private fun CompleteTaskDialog(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Galeri")
+                            Text(stringResource(R.string.label_gallery))
                         }
                     }
                 }
@@ -1383,11 +1398,11 @@ private fun CompleteTaskDialog(
                     )
                 }
             ) {
-                Text(if (isSubmitting) "Menyimpan..." else "Simpan")
+                Text(if (isSubmitting) stringResource(R.string.action_saving) else stringResource(R.string.action_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Batal") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         }
     )
 }
@@ -1416,13 +1431,13 @@ private fun DatePickerField(
                 )
             },
             singleLine = true,
-            shape = RoundedCornerShape(30.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
             modifier = Modifier.fillMaxWidth()
         )
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .clip(RoundedCornerShape(30.dp))
+                .clip(RoundedCornerShape(dimensionResource(R.dimen.radius_pill)))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null
@@ -1491,7 +1506,7 @@ private fun HorizontalAiSlotSection(
             label = { Text("Durasi untuk AI (menit)") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
-            shape = RoundedCornerShape(30.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -1524,6 +1539,7 @@ private fun AiRescheduleDialog(
     task: Task,
     aiUiState: AiUiState,
     isSubmitting: Boolean,
+    saveError: String?,
     onRetry: () -> Unit,
     onSelectSlot: (targetDate: String, slot: AiSlotOption) -> Unit,
     onDismiss: () -> Unit
@@ -1532,7 +1548,7 @@ private fun AiRescheduleDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.dialog_horizontal_padding)),
         properties = DialogProperties(usePlatformDefaultWidth = false),
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1552,6 +1568,13 @@ private fun AiRescheduleDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(task.title, fontWeight = FontWeight.SemiBold)
+                saveError?.let { err ->
+                    Text(
+                        text = err,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
                 when {
                     aiUiState.isLoading || isSubmitting -> {
                         Box(

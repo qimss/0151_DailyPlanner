@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.res.dimensionResource
+import com.example.dailyplanner.R
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -59,7 +61,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.dailyplanner.helper.PdfReportHelper
+import com.example.dailyplanner.local.PdfReportHelper
 import com.example.dailyplanner.modeldata.ActivitySummary
 import kotlinx.coroutines.launch
 import com.example.dailyplanner.modeldata.CurrentMonthlyEvaluationData
@@ -311,7 +313,7 @@ private fun MonthlyAiTab(
             item {
                 Button(
                     onClick = { onExportPdf(data) },
-                    shape = RoundedCornerShape(30.dp),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Default.PictureAsPdf, contentDescription = null)
@@ -487,7 +489,7 @@ private fun WeeklyTab(
             Button(
                 onClick = onCalculateCurrentWeek,
                 enabled = !isCalculating,
-                shape = RoundedCornerShape(30.dp),
+                shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 if (isCalculating) {
@@ -588,7 +590,7 @@ private fun ArchiveTab(
                 }
             },
             singleLine = true,
-            shape = RoundedCornerShape(30.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 12.dp)
