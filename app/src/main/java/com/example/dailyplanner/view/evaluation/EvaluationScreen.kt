@@ -481,44 +481,49 @@ private fun WeeklyTab(
     isCalculating: Boolean,
     onCalculateCurrentWeek: () -> Unit
 ) {
-    LazyColumn(
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        item {
-            Button(
-                onClick = onCalculateCurrentWeek,
-                enabled = !isCalculating,
-                shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                if (isCalculating) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary
+    Column(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            if (evaluations.isEmpty()) {
+                item {
+                    Text(
+                        text = "Belum ada evaluasi mingguan pada bulan ini.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 24.dp)
                     )
-                } else {
-                    Icon(Icons.Default.Calculate, contentDescription = null)
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(if (isCalculating) "Menghitung..." else "Hitung Evaluasi Minggu Ini")
+            } else {
+                items(items = evaluations, key = { it.id }) { eval ->
+                    WeeklyEvalCard(eval)
+                }
             }
         }
 
-        if (evaluations.isEmpty()) {
-            item {
-                Text(
-                    text = "Belum ada evaluasi mingguan pada bulan ini.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 24.dp)
+        Button(
+            onClick = onCalculateCurrentWeek,
+            enabled = !isCalculating,
+            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_pill)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+        ) {
+            if (isCalculating) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
+            } else {
+                Icon(Icons.Default.Calculate, contentDescription = null)
             }
-        } else {
-            items(items = evaluations, key = { it.id }) { eval ->
-                WeeklyEvalCard(eval)
-            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(if (isCalculating) "Menghitung..." else "Hitung Evaluasi Minggu Ini")
         }
     }
 }
