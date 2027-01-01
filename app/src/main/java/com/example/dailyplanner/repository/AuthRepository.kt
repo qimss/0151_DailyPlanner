@@ -62,6 +62,23 @@ class AuthRepository(
         }
     }
 
+    suspend fun changePassword(currentPassword: String, newPassword: String): Result<String> = safeApiCall {
+        val request = UpdateProfileRequest(
+            currentPassword = currentPassword,
+            newPassword = newPassword,
+            refreshToken = tokenManager.getRefreshToken()
+        )
+        val res = api.updateProfile(request)
+        val body = res.body()
+        if (res.isSuccessful && body?.success == true) {
+            tokenManager.clearTokens()
+            tokenManager.setBiometricEnabled(false)
+            Result.success(body.message ?: "Password berhasil diperbarui. Silakan login ulang.")
+        } else {
+            Result.failure(Exception(parseErrorMessage(res)))
+        }
+    }
+
     suspend fun logout(): Result<String> {
         return try {
             val refreshToken = tokenManager.getRefreshToken()

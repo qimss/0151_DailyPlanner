@@ -40,16 +40,29 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import com.example.dailyplanner.local.BiometricHelper
+import com.example.dailyplanner.local.GoalDeadlineStore
+import com.example.dailyplanner.repository.AiRepository
+import com.example.dailyplanner.repository.EvaluationRepository
+import com.example.dailyplanner.repository.GoalRepository
 import com.example.dailyplanner.repository.RoutineRepository
 import com.example.dailyplanner.repository.TaskRepository
 import com.example.dailyplanner.view.ProfileScreen
+import com.example.dailyplanner.view.evaluation.EvaluationScreen
 import com.example.dailyplanner.view.routine.RoutineScreen
+import com.example.dailyplanner.view.target.TargetScreen
 import com.example.dailyplanner.view.timeline.TimelineScreen
+import com.example.dailyplanner.viewmodel.AiViewModel
+import com.example.dailyplanner.viewmodel.AiViewModelFactory
+import com.example.dailyplanner.viewmodel.EvaluationViewModel
+import com.example.dailyplanner.viewmodel.EvaluationViewModelFactory
+import com.example.dailyplanner.viewmodel.GoalViewModel
+import com.example.dailyplanner.viewmodel.GoalViewModelFactory
 import com.example.dailyplanner.viewmodel.RoutineViewModel
 import com.example.dailyplanner.viewmodel.RoutineViewModelFactory
 import com.example.dailyplanner.viewmodel.TaskViewModel
@@ -99,10 +112,36 @@ fun DailyPlannerNavGraph(
         factory = TaskViewModelFactory(taskRepository)
     )
 
+    val goalDeadlineStore = remember(context) { GoalDeadlineStore(context) }
+    val goalRepository = remember(tokenManager) {
+        val goalApi = RetrofitClient.createGoalApiService(tokenManager)
+        GoalRepository(goalApi)
+    }
+    val goalViewModel: GoalViewModel = viewModel(
+        factory = GoalViewModelFactory(goalRepository, goalDeadlineStore)
+    )
+
+    val evaluationRepository = remember(tokenManager) {
+        val evaluationApi = RetrofitClient.createEvaluationApiService(tokenManager)
+        EvaluationRepository(evaluationApi)
+    }
+    val evaluationViewModel: EvaluationViewModel = viewModel(
+        factory = EvaluationViewModelFactory(evaluationRepository)
+    )
+
+    val aiRepository = remember(tokenManager) {
+        val aiApi = RetrofitClient.createAiApiService(tokenManager)
+        AiRepository(aiApi)
+    }
+    val aiViewModel: AiViewModel = viewModel(
+        factory = AiViewModelFactory(aiRepository)
+    )
+
     val bottomNavItems = listOf(
         BottomNavItem(Routes.TIMELINE, "Linimasa", Icons.Default.Today),
         BottomNavItem(Routes.ROUTINE, "Jadwal", Icons.Default.CalendarMonth),
-        BottomNavItem(Routes.TARGET, "Target", Icons.Default.BarChart),
+        BottomNavItem(Routes.TARGET, "Target", Icons.Default.TrackChanges),
+        BottomNavItem(Routes.EVALUATION, "Evaluasi", Icons.Default.BarChart),
         BottomNavItem(Routes.PROFILE, "Profil", Icons.Default.Person)
     )
 
@@ -227,7 +266,11 @@ fun DailyPlannerNavGraph(
             }
 
             composable(Routes.TIMELINE) {
-                TimelineScreen(viewModel = taskViewModel)
+                TimelineScreen(
+                    viewModel = taskViewModel,
+                    goalViewModel = goalViewModel,
+                    aiViewModel = aiViewModel
+                )
             }
 
             composable(Routes.ROUTINE) {
@@ -235,7 +278,11 @@ fun DailyPlannerNavGraph(
             }
 
             composable(Routes.TARGET) {
-                PlaceholderScreen("Target & Evaluasi AI (Segera Hadir)")
+                TargetScreen(viewModel = goalViewModel)
+            }
+
+            composable(Routes.EVALUATION) {
+                EvaluationScreen(viewModel = evaluationViewModel)
             }
 
             composable(Routes.PROFILE) {

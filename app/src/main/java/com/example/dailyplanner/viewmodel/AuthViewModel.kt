@@ -111,6 +111,24 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
         }
     }
 
+    fun changePassword(
+        currentPassword: String,
+        newPassword: String,
+        onPasswordChanged: () -> Unit
+    ) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null, successMessage = null) }
+            repository.changePassword(currentPassword, newPassword)
+                .onSuccess { msg ->
+                    _uiState.value = AuthUiState(isLoggedIn = false, successMessage = msg)
+                    onPasswordChanged()
+                }
+                .onFailure { err ->
+                    _uiState.update { it.copy(isLoading = false, errorMessage = err.message) }
+                }
+        }
+    }
+
     fun logout(onLoggedOut: () -> Unit) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }

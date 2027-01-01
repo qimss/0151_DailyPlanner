@@ -29,7 +29,6 @@ class MainActivity : FragmentActivity() {
                 ){
                     DailyPlannerNavGraph()
                 }
-
             }
         }
     }

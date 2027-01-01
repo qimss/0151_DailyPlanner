@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -29,6 +30,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.dailyplanner.modeldata.UpdateProfileRequest
@@ -160,12 +162,17 @@ fun ProfileScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Preferensi Jam Biologis & Produktif",
+                                text = "Preferensi Jam",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
                         Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = "Jam Tidur & Bangun",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
                         TimeInfoRow("Jam Bangun", user.wakeTime.take(5))
                         TimeInfoRow("Jam Tidur", user.sleepTime.take(5))
                         Spacer(modifier = Modifier.height(8.dp))
@@ -257,6 +264,7 @@ fun ProfileScreen(
             }
 
             FloatingActionButton(
+                shape = CircleShape,
                 onClick = { fabExpanded = !fabExpanded }
             ) {
                 Icon(
@@ -293,13 +301,12 @@ fun ProfileScreen(
                 viewModel.clearMessages()
             },
             onSave = { currentPassword, newPassword ->
-                viewModel.updateProfile(
-                    UpdateProfileRequest(
-                        currentPassword = currentPassword,
-                        newPassword = newPassword
-                    )
+                viewModel.changePassword(
+                    currentPassword = currentPassword,
+                    newPassword = newPassword
                 ) {
                     showChangePasswordDialog = false
+                    onNavigateToLogin()
                 }
             }
         )
@@ -381,6 +388,7 @@ private fun ProfileFabAction(
         }
         SmallFloatingActionButton(
             onClick = onClick,
+            shape = CircleShape,
             containerColor = if (isDestructive) {
                 MaterialTheme.colorScheme.errorContainer
             } else {
@@ -425,6 +433,8 @@ private fun EditProfileDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         title = { Text("Edit Profil") },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -506,6 +516,8 @@ private fun ChangePasswordDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         title = { Text("Ubah Password") },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {

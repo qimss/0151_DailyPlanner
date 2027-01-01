@@ -76,7 +76,8 @@ data class UpdateProfileRequest(
     @SerialName("current_password")
     val currentPassword: String? = null,
     @SerialName("new_password")
-    val newPassword: String? = null
+    val newPassword: String? = null,
+    val refreshToken: String? = null
 )
 
 @Serializable
