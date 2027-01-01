@@ -37,6 +37,17 @@ object RetrofitClient {
         return createAuthenticatedRetrofit(tokenManager).create(TaskApiService::class.java)
     }
 
+    fun createGoalApiService(tokenManager: TokenManager): GoalApiService {
+        return createAuthenticatedRetrofit(tokenManager).create(GoalApiService::class.java)
+    }
+
+    fun createEvaluationApiService(tokenManager: TokenManager): EvaluationApiService {
+        return createAuthenticatedRetrofit(tokenManager).create(EvaluationApiService::class.java)
+    }
+
+    fun createAiApiService(tokenManager: TokenManager): AiApiService {
+        return createAuthenticatedRetrofit(tokenManager).create(AiApiService::class.java)
+    }
 
     private fun createAuthenticatedRetrofit(tokenManager: TokenManager): Retrofit {
         val loggingInterceptor = HttpLoggingInterceptor().apply {
