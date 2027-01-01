@@ -29,6 +29,8 @@ class TaskRepository(
         category: String? = null,
         status: String? = null,
         isAiRecommended: Boolean? = null,
+        unscheduled: Boolean? = null,
+        goalId: Int? = null,
         search: String? = null
     ): Result<List<Task>> = safeApiCall {
         val res = api.getTasks(
@@ -36,6 +38,8 @@ class TaskRepository(
             category = category,
             status = status,
             isAiRecommended = isAiRecommended,
+            unscheduled = unscheduled,
+            goalId = goalId,
             search = search?.takeIf { it.isNotBlank() }
         )
         val body = res.body()

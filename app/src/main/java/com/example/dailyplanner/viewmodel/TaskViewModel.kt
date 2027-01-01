@@ -157,7 +157,7 @@ class TaskViewModel(
             val request = UpdateTaskRequest(
                 title = title.trim(),
                 category = category,
-                subType = subType?.trim()?.takeIf { it.isNotEmpty() },
+                subType = subType?.trim() ?: "",
                 goalId = goalId,
                 scheduledDate = scheduledDate,
                 startTime = startTime,

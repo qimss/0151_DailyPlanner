@@ -35,11 +35,11 @@ data class Task(
     @SerialName("sub_type")
     val subType: String? = null,
     @SerialName("scheduled_date")
-    val scheduledDate: String,
+    val scheduledDate: String? = null,
     @SerialName("start_time")
-    val startTime: String,
+    val startTime: String? = null,
     @SerialName("end_time")
-    val endTime: String,
+    val endTime: String? = null,
     val deadline: String? = null,
     val status: String = "Belum Selesai",
     @SerialName("is_submitted")
@@ -67,11 +67,11 @@ data class CreateTaskRequest(
     @SerialName("goal_id")
     val goalId: Int? = null,
     @SerialName("scheduled_date")
-    val scheduledDate: String,
+    val scheduledDate: String? = null,
     @SerialName("start_time")
-    val startTime: String,
+    val startTime: String? = null,
     @SerialName("end_time")
-    val endTime: String,
+    val endTime: String? = null,
     val deadline: String? = null,
     @SerialName("is_ai_recommended")
     val isAiRecommended: Boolean? = null

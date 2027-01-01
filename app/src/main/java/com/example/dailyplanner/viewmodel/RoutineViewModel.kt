@@ -1,12 +1,16 @@
 package com.example.dailyplanner.viewmodel
 
+import androidx.compose.runtime.remember
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.dailyplanner.apiservice.RetrofitClient
 import com.example.dailyplanner.modeldata.CreateRoutineRequest
 import com.example.dailyplanner.modeldata.RoutineUiState
 import com.example.dailyplanner.modeldata.UpdateRoutineRequest
 import com.example.dailyplanner.repository.RoutineRepository
+import com.example.dailyplanner.repository.TaskRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -110,7 +114,7 @@ class RoutineViewModel(
                 dayOfWeek = dayOfWeek,
                 startTime = startTime,
                 endTime = endTime,
-                location = location?.trim()?.takeIf { it.isNotEmpty() }
+                location = location?.trim() ?: ""
             )
             repository.updateRoutine(id, request)
                 .onSuccess {

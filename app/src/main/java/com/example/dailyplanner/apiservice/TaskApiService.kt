@@ -29,6 +29,8 @@ interface TaskApiService {
         @Query("category") category: String? = null,
         @Query("status") status: String? = null,
         @Query("is_ai_recommended") isAiRecommended: Boolean? = null,
+        @Query("unscheduled") unscheduled: Boolean? = null,
+        @Query("goal_id") goalId: Int? = null,
         @Query("search") search: String? = null
     ): Response<ApiResponse<List<Task>>>
 
