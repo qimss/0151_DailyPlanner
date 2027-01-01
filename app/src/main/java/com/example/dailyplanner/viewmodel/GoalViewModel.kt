@@ -236,6 +236,13 @@ class GoalViewModel(
     fun clearMessages() {
         _uiState.update { it.copy(errorMessage = null, successMessage = null) }
     }
+
+    fun resetState() {
+        _uiState.value = GoalUiState(
+            selectedWeekStart = currentWeekMondayIso(),
+            goalDeadlines = deadlineStore?.getAllDeadlines() ?: emptyMap()
+        )
+    }
 }
 
 class GoalViewModelFactory(

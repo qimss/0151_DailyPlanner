@@ -93,7 +93,8 @@ private val TIME_BASED_UNITS = listOf("menit", "jam")
 
 @Composable
 fun TargetScreen(
-    viewModel: GoalViewModel
+    viewModel: GoalViewModel,
+    minDate: String? = null
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -150,13 +151,20 @@ fun TargetScreen(
 
                     // Week Navigator
                     val weekStartIso = uiState.selectedWeekStart
+                    val minWeekStart = remember(minDate) { minDate?.let(::weekMondayForDate) }
+                    val canGoPrevWeek = minWeekStart == null || (weekStartIso != null && weekStartIso > minWeekStart)
                     val weekHeader = remember(weekStartIso) { formatWeekHeader(weekStartIso) }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        IconButton(onClick = { viewModel.shiftWeek(-1) }) {
+                        IconButton(
+                            enabled = canGoPrevWeek,
+                            onClick = {
+                                if (canGoPrevWeek) viewModel.shiftWeek(-1)
+                            }
+                        ) {
                             Icon(
                                 Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                                 contentDescription = "Minggu sebelumnya"
@@ -957,5 +965,20 @@ private fun formatWeekHeader(weekStartIso: String?): Pair<String, String> {
         "Minggu ke-$weekOfMonth" to rangeText
     } catch (_: Exception) {
         "Minggu Ini" to weekStartIso
+    }
+}
+
+private fun weekMondayForDate(isoDate: String): String {
+    return try {
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val parsed = sdf.parse(isoDate) ?: return isoDate
+        val cal = Calendar.getInstance().apply {
+            time = parsed
+            firstDayOfWeek = Calendar.MONDAY
+            set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+        }
+        sdf.format(cal.time)
+    } catch (_: Exception) {
+        isoDate
     }
 }

@@ -12,6 +12,9 @@ import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -93,6 +96,14 @@ fun DailyPlannerNavGraph(
         factory = AuthViewModelFactory(authRepository)
     )
     val authState by authViewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(authState.isLoggedIn, authState.user?.id) {
+        if (authState.isLoggedIn && authState.user == null) {
+            authViewModel.loadProfile()
+        }
+    }
+    val accountCreatedDate = remember(authState.user?.createdAt) {
+        isoTimestampToWibDate(authState.user?.createdAt)
+    }
     val startDestination = when {
         authState.isLoggedIn && tokenManager.isBiometricEnabled() -> Routes.BIOMETRIC_LOCK
         authState.isLoggedIn -> Routes.TIMELINE
@@ -139,6 +150,14 @@ fun DailyPlannerNavGraph(
     val aiViewModel: AiViewModel = viewModel(
         factory = AiViewModelFactory(aiRepository)
     )
+
+    val resetSessionData: () -> Unit = {
+        taskViewModel.resetState()
+        routineViewModel.resetState()
+        goalViewModel.resetState()
+        evaluationViewModel.resetState()
+        aiViewModel.resetState()
+    }
 
     val bottomNavItems = listOf(
         BottomNavItem(Routes.TIMELINE, stringResource(R.string.nav_timeline), Icons.Default.Today),
@@ -252,6 +271,7 @@ fun DailyPlannerNavGraph(
                         navController.navigate(Routes.REGISTER)
                     },
                     onLoginSuccess = {
+                        resetSessionData()
                         if (BiometricHelper.isBiometricAvailable(context)) {
                             tokenManager.setBiometricEnabled(true)
                         }
@@ -277,7 +297,8 @@ fun DailyPlannerNavGraph(
                 TimelineScreen(
                     viewModel = taskViewModel,
                     goalViewModel = goalViewModel,
-                    aiViewModel = aiViewModel
+                    aiViewModel = aiViewModel,
+                    minDate = accountCreatedDate
                 )
             }
 
@@ -286,7 +307,10 @@ fun DailyPlannerNavGraph(
             }
 
             composable(Routes.TARGET) {
-                TargetScreen(viewModel = goalViewModel)
+                TargetScreen(
+                    viewModel = goalViewModel,
+                    minDate = accountCreatedDate
+                )
             }
 
             composable(Routes.EVALUATION) {
@@ -297,6 +321,7 @@ fun DailyPlannerNavGraph(
                 ProfileScreen(
                     viewModel = authViewModel,
                     onNavigateToLogin = {
+                        resetSessionData()
                         navController.navigate(Routes.LOGIN) {
                             popUpTo(0) { inclusive = true }
                         }
@@ -312,4 +337,30 @@ private fun PlaceholderScreen(title: String) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(text = title, style = MaterialTheme.typography.titleMedium)
     }
+}
+
+private fun isoTimestampToWibDate(isoTimestamp: String?): String? {
+    if (isoTimestamp.isNullOrBlank()) return null
+    val patterns = listOf(
+        "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+        "yyyy-MM-dd'T'HH:mm:ssXXX",
+        "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+        "yyyy-MM-dd'T'HH:mm:ss'Z'"
+    )
+    val wibZone = TimeZone.getTimeZone("Asia/Jakarta")
+    val outFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+        timeZone = wibZone
+    }
+    for (pattern in patterns) {
+        try {
+            val inFormat = SimpleDateFormat(pattern, Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("UTC")
+            }
+            val parsed = inFormat.parse(isoTimestamp)
+            if (parsed != null) return outFormat.format(parsed)
+        } catch (_: Exception) {
+            // Try next pattern
+        }
+    }
+    return isoTimestamp.take(10).takeIf { Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(it) }
 }

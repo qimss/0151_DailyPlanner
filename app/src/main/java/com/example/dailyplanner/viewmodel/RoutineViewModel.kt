@@ -151,6 +151,10 @@ class RoutineViewModel(
     fun clearMessages() {
         _uiState.update { it.copy(errorMessage = null, successMessage = null) }
     }
+
+    fun resetState() {
+        _uiState.value = RoutineUiState()
+    }
 }
 
 class RoutineViewModelFactory(

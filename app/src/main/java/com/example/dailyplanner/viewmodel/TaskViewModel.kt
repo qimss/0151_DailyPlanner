@@ -242,6 +242,10 @@ class TaskViewModel(
         _uiState.update { it.copy(errorMessage = null, successMessage = null) }
     }
 
+    fun resetState() {
+        _uiState.value = TaskUiState(selectedDate = todayIsoDate())
+    }
+
     private fun refreshByActiveFilter() {
         val s = _uiState.value
         val hasFilter = s.selectedCategory != null ||

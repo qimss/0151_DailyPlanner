@@ -210,6 +210,15 @@ class EvaluationViewModel(
     fun clearMessages() {
         _uiState.update { it.copy(errorMessage = null, successMessage = null) }
     }
+
+    fun resetState() {
+        _uiState.value = lastCompletedMonth().let { (m, y) ->
+            EvaluationUiState(
+                selectedMonth = m,
+                selectedYear = y
+            )
+        }
+    }
 }
 
 class EvaluationViewModelFactory(

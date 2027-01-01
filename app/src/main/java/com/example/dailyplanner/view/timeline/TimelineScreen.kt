@@ -113,7 +113,8 @@ import java.util.Locale
 fun TimelineScreen(
     viewModel: TaskViewModel,
     goalViewModel: GoalViewModel,
-    aiViewModel: AiViewModel
+    aiViewModel: AiViewModel,
+    minDate: String? = null
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -179,17 +180,35 @@ fun TimelineScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // Date Navigator
+                LaunchedEffect(minDate, uiState.selectedDate) {
+                    if (minDate != null && uiState.selectedDate < minDate) {
+                        viewModel.selectDate(minDate)
+                    }
+                }
+                val canGoPrevDay = minDate == null || uiState.selectedDate > minDate
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    IconButton(onClick = { viewModel.selectDate(shiftIsoDate(uiState.selectedDate, -1)) }) {
+                    IconButton(
+                        enabled = canGoPrevDay,
+                        onClick = {
+                            val prev = shiftIsoDate(uiState.selectedDate, -1)
+                            if (minDate == null || prev >= minDate) {
+                                viewModel.selectDate(prev)
+                            }
+                        }
+                    ) {
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Hari sebelumnya")
                     }
                     Surface(
                         onClick = {
-                            openDatePicker(context, uiState.selectedDate) { picked ->
+                            openDatePicker(
+                                context = context,
+                                isoDate = uiState.selectedDate,
+                                minDateMillis = minDate?.let(::isoDateToMillis)
+                            ) { picked ->
                                 viewModel.selectDate(picked)
                             }
                         },

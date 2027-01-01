@@ -15,7 +15,8 @@ data class User(
     @SerialName("productive_start")
     val productiveStart: String,
     @SerialName("productive_end")
-    val productiveEnd: String
+    val productiveEnd: String,
+    val createdAt: String? = null
 )
 
 @Serializable
